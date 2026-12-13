@@ -24,10 +24,9 @@ echo "[*] Installing Python dependencies (pure-Python, zero Rust/C++ build issue
 python3 -m pip install --upgrade pip >/dev/null 2>&1 || true
 python3 -m pip install -r "${SCRIPT_DIR}/requirements.txt"
 
-# Fix Termux permission bug: chmod BEFORE copying into $PREFIX/bin
+# Symlink into BIN_DIR so future 'git pull' updates take effect immediately
 chmod +x "${SCRIPT_DIR}/phonescope.py"
-cp "${SCRIPT_DIR}/phonescope.py" "${BIN_DIR}/phonescope"
-chmod +x "${BIN_DIR}/phonescope" 2>/dev/null || true
+ln -sf "${SCRIPT_DIR}/phonescope.py" "${BIN_DIR}/phonescope"
 
 echo ""
 echo "[+] PhoneScope installed successfully!"

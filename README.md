@@ -1,6 +1,6 @@
-# PhoneScope v2.0.0
+# PhoneScope v2.0.1
 
-![Version](https://img.shields.io/badge/version-v2.0.0-00d4ff?style=flat-square)
+![Version](https://img.shields.io/badge/version-v2.0.1-00d4ff?style=flat-square)
 ![Python](https://img.shields.io/badge/python-3.8%2B-3776ab?style=flat-square&logo=python&logoColor=white)
 ![Platform](https://img.shields.io/badge/platform-Termux%20(No%20Root)%20%7C%20Linux%20%7C%20macOS-2ea44f?style=flat-square)
 ![Coverage](https://img.shields.io/badge/global-240%2B%20countries-orange?style=flat-square)
@@ -8,7 +8,7 @@
 
 **Zero-bloat, single-file Global Phone Number OSINT, Fraud Risk Scoring & Metadata Toolkit for Termux (Android, no root) and Linux.**
 
-Built in pure Python (zero `tkinter`, `rust`, or `cryptography` compile errors) with offline global numbering intelligence, **2,102 embedded TRAI Indian State/Metro Circle prefixes**, **daily live disposable/burner SMS threat feed detection**, **bulk log phone extraction**, and **dark-mode HTML intelligence dossiers**.
+Built in pure Python (zero `tkinter`, `rust`, or `cryptography` compile errors) with offline global numbering intelligence, **2,554 embedded TRAI Indian State/Metro Circle prefixes**, **daily live disposable/burner SMS threat feed detection**, **bulk log phone extraction**, and **dark-mode HTML intelligence dossiers**.
 
 ## Screenshots
 
@@ -18,11 +18,11 @@ Built in pure Python (zero `tkinter`, `rust`, or `cryptography` compile errors) 
 ### Interactive Termux Menu
 ![PhoneScope Interactive Menu](screenshot_interactive_menu.png)
 
-## What Makes PhoneScope v2.0.0 Different
+## What Makes PhoneScope v2.0.1 Different
 
 | Feature | Details |
 | :--- | :--- |
-| **Global + India State/Circle Engine** | Supports 240+ countries offline via `libphonenumber` (city/state for US, UK, EU, etc.) **plus 2,102 embedded TRAI/DoT 4-digit Indian mobile prefixes (`6xxx`–`9xxx`)** resolving exact Indian States & Metro Circles (`Assam`, `Delhi NCR`, `Mumbai Metro`, `Karnataka`, `Punjab`, etc.). |
+| **Global + India State/Circle Engine** | Supports 240+ countries offline via `libphonenumber` (city/state for US, UK, EU, etc.) **plus 2,554 embedded TRAI/DoT 4-digit Indian mobile prefixes (`6xxx`–`9xxx`)** resolving exact Indian States & Metro Circles (`Assam`, `Delhi NCR`, `Mumbai Metro`, `Karnataka`, `Punjab`, etc.). |
 | **Live Burner / Disposable SMS Feed (`--disposable`)** | Checks numbers against Castle's daily-updated MIT threat feed of 1,000 actively abused public/burner SMS numbers (auto-cached locally for 24h). |
 | **Explainable Risk Score (`0–100`)** | Transparent `LOW / MEDIUM / HIGH` risk scoring combining burner-feed match, validity, VoIP/Toll-Free/Premium line classification, and geographical assignment. |
 | **Log / File Phone Extractor (`--extract`)** | Scans any messy text file, server log, HTML dump, or CSV, extracts & deduplicates every global phone number automatically, and analyzes them all. |
@@ -67,8 +67,8 @@ phonescope +16502530000 --full --json
 
 ## Changelog
 
-- **v2.0.0** — Added live Castle disposable/burner SMS threat feed (`--disposable` / `--full` with 24h cache), explainable 0–100 risk scoring, bulk log/file phone extractor (`--extract`), format permutation generator (`--variants`), direct WhatsApp/Telegram links, and dark-mode HTML OSINT dossier export (`--export html`).
-- **v1.3.0** — Embedded 2,102 TRAI/DoT 4-digit Indian mobile prefixes (`6xxx`–`9xxx`) to resolve exact Indian States & Metro Circles offline.
+- **v2.0.1** — Added live Castle disposable/burner SMS threat feed (`--disposable` / `--full` with 24h cache), explainable 0–100 risk scoring, bulk log/file phone extractor (`--extract`), format permutation generator (`--variants`), direct WhatsApp/Telegram links, and dark-mode HTML OSINT dossier export (`--export html`).
+- **v1.3.0** — Embedded 2,554 TRAI/DoT 4-digit Indian mobile prefixes (`6xxx`–`9xxx`) to resolve exact Indian States & Metro Circles offline.
 - **v1.2.1** — Added official Twilio Lookup v2 (`caller_name` / CNAM & live carrier) support.
 - **v1.2.0** — Added registered city/country split, Area Code/NDC & subscriber extraction, OpenStreetMap area-code link, international dialing guide, and Google Maps business search links.
 - **v1.1.0** — Added Global Edition (240+ countries), smart `00`/bare-digit auto-detection, and `--countries` directory.
