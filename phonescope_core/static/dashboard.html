@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhoneScope v2.0.1 — Digital Intelligence, Geospatial &amp; Forensics Platform</title>
+<style>
+  :root {
+    --bg: #070b12;
+    --panel: #0f1623;
+    --panel2: #141e30;
+    --border: #233047;
+    --text: #e6edf7;
+    --muted: #8b9bb4;
+    --accent: #38bdf8;
+    --accent2: #2563eb;
+    --green: #22c55e;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-size: 14px; line-height: 1.45;
+  }
+  .layout { display: grid; grid-template-columns: 255px 1fr; min-height: 100vh; }
+  .sidebar {
+    background: #0a101b; border-right: 1px solid var(--border);
+    padding: 18px 14px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .brand {
+    padding: 6px 10px 14px; border-bottom: 1px solid var(--border); margin-bottom: 8px;
+  }
+  .brand h1 { margin: 0; font-size: 1.15rem; color: var(--accent); letter-spacing: 0.4px; }
+  .brand .ver { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+  .nav-btn {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 9px 12px; border: 1px solid transparent; border-radius: 8px;
+    background: transparent; color: var(--muted); cursor: pointer;
+    text-align: left; font-size: 0.88rem; font-weight: 500;
+  }
+  .nav-btn:hover { background: var(--panel); color: var(--text); }
+  .nav-btn.active { background: rgba(56,189,248,0.12); color: var(--accent); border-color: rgba(56,189,248,0.35); }
+  .sidebar-foot {
+    margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);
+    font-size: 0.76rem; color: var(--muted);
+  }
+  .main { display: flex; flex-direction: column; min-width: 0; }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 12px 22px; background: #0a101b; border-bottom: 1px solid var(--border);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .topbar-title { font-size: 1.05rem; font-weight: 600; }
+  .case-select {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 10px; font-size: 0.84rem;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .search-box {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 10px; width: 220px; font-size: 0.84rem;
+  }
+  .content { padding: 20px 22px; flex: 1; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px; margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px;
+  }
+  .kpi .lbl { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px; }
+  .kpi .val { font-size: 1.55rem; font-weight: 700; margin-top: 4px; }
+  .kpi .sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+  .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px; margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px; font-size: 0.98rem; color: var(--text);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .card h3 { margin: 12px 0 8px; font-size: 0.88rem; color: var(--accent); }
+  .pill {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.3px;
+  }
+  .pill.low, .pill.ok { background: rgba(34,197,94,0.16); color: var(--green); }
+  .pill.medium, .pill.warn { background: rgba(245,158,11,0.18); color: var(--yellow); }
+  .pill.high, .pill.err { background: rgba(239,68,68,0.18); color: var(--red); }
+  .pill.info { background: rgba(56,189,248,0.15); color: var(--accent); }
+  .pill.purple { background: rgba(167,139,250,0.16); color: var(--purple); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; background: rgba(20,30,48,0.55); }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.79rem; color: #7dd3fc; word-break: break-all; }
+  .form-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; align-items: center; }
+  input, select, textarea {
+    background: #0a101b; color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 8px 10px; font-size: 0.85rem;
+  }
+  textarea { width: 100%; min-height: 70px; font-family: inherit; }
+  .btn {
+    background: var(--accent2); color: #fff; border: 1px solid #3b82f6;
+    border-radius: 6px; padding: 8px 14px; font-size: 0.84rem; font-weight: 600;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { background: #1d4ed8; }
+  .btn.secondary { background: var(--panel2); border-color: var(--border); color: var(--text); }
+  .btn.danger { background: rgba(239,68,68,0.18); border-color: var(--red); color: #fca5a5; }
+  .btn.sm { padding: 4px 9px; font-size: 0.76rem; }
+  .attr-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
+  .attr-box { background: #0a101b; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .attr-box h4 { margin: 0 0 8px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.4px; }
+  .attr-box.verified { border-top: 3px solid var(--green); }
+  .attr-box.provider { border-top: 3px solid var(--accent); }
+  .attr-box.inferred { border-top: 3px solid var(--yellow); }
+  .attr-box.unavailable { border-top: 3px solid var(--red); }
+  .kv { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed rgba(35,48,71,0.6); font-size: 0.82rem; }
+  .kv span:first-child { color: var(--muted); }
+  .map-wrap { position: relative; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #050a14; }
+  .map-toolbar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding: 8px 12px; background: #0a101b; border-bottom: 1px solid var(--border); font-size: 0.8rem;
+  }
+  canvas.tac-map { display: block; width: 100%; height: 390px; }
+  .risk-bar-bg { width: 100%; height: 12px; background: #0a101b; border-radius: 999px; border: 1px solid var(--border); overflow: hidden; margin: 8px 0; }
+  .risk-bar-fill { height: 100%; }
+  .notice {
+    padding: 10px 14px; border-radius: 8px; background: rgba(56,189,248,0.08);
+    border: 1px solid rgba(56,189,248,0.3); color: #bae6fd; font-size: 0.82rem; margin-bottom: 14px;
+  }
+  .notice.warn { background: rgba(245,158,11,0.09); border-color: rgba(245,158,11,0.35); color: #fde68a; }
+  .timeline-item {
+    border-left: 3px solid var(--accent2); padding: 8px 14px; margin-bottom: 10px;
+    background: #0a101b; border-radius: 0 8px 8px 0; border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  }
+  .timeline-item.GEOFENCE_EVENT { border-left-color: var(--yellow); }
+  .timeline-item.EVIDENCE_COLLECTED { border-left-color: var(--green); }
+  .timeline-item.PHONE_INTELLIGENCE { border-left-color: var(--accent); }
+  .timeline-item.INVESTIGATION_NOTE { border-left-color: var(--purple); }
+  .report-frame { width: 100%; height: 520px; border: 1px solid var(--border); border-radius: 8px; background: #0b0f17; }
+  .login-overlay {
+    position: fixed; inset: 0; background: rgba(5,9,16,0.92);
+    display: flex; align-items: center; justify-content: center; z-index: 999;
+  }
+  .login-overlay.hidden { display: none; }
+  .login-card {
+    width: 390px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px;
+  }
+  .login-card h2 { margin-top: 0; color: var(--accent); }
+  .login-card input { width: 100%; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<div id="loginOverlay" class="login-overlay">
+  <div class="login-card">
+    <h2>PhoneScope v2.0.1</h2>
+    <p style="color:var(--muted);font-size:0.84rem;margin-top:0">
+      Digital Intelligence, Authorized Geospatial &amp; Forensics Console. Sign in with RBAC credentials.
+    </p>
+    <input id="loginUser" placeholder="Username" value="admin">
+    <input id="loginPass" type="password" placeholder="Password" value="PhoneScope#2026!">
+    <div id="loginErr" style="color:var(--red);font-size:0.8rem;margin-bottom:8px"></div>
+    <button class="btn" style="width:100%;justify-content:center" onclick="doLogin()">Authenticate</button>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>PHONESCOPE</h1>
+      <div class="ver">v2.0.1 &middot; Unified Intelligence Platform</div>
+    </div>
+    <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">1. Intelligence Dashboard</button>
+    <button class="nav-btn" data-tab="phone" onclick="switchTab('phone')">2. Phone Number Investigation</button>
+    <button class="nav-btn" data-tab="location" onclick="switchTab('location')">3. Live Location Intelligence</button>
+    <button class="nav-btn" data-tab="geospatial" onclick="switchTab('geospatial')">4. Geospatial Analysis</button>
+    <button class="nav-btn" data-tab="forensics" onclick="switchTab('forensics')">5. Digital Forensics</button>
+    <button class="nav-btn" data-tab="cases" onclick="switchTab('cases')">6. Investigation Management</button>
+    <button class="nav-btn" data-tab="evidence" onclick="switchTab('evidence')">7. Evidence Management</button>
+    <button class="nav-btn" data-tab="reports" onclick="switchTab('reports')">8. Intelligence Reports</button>
+    <button class="nav-btn" data-tab="apis" onclick="switchTab('apis')">9. API Integrations</button>
+    <button class="nav-btn" data-tab="security" onclick="switchTab('security')">10. Settings &amp; Security</button>
+    <div class="sidebar-foot">
+      <div>Operator: <strong id="navUser">-</strong> (<span id="navRole">-</span>)</div>
+      <div style="margin-top:4px">Audit Chain: <span id="navAuditStatus" class="pill ok">INTACT</span></div>
+      <button class="btn secondary sm" style="margin-top:8px;width:100%;justify-content:center" onclick="doLogout()">Sign Out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-title" id="topbarTitle">Intelligence Dashboard</span>
+        <select id="activeCaseSelect" class="case-select" onchange="onCaseChange()"></select>
+      </div>
+      <div class="topbar-right">
+        <input id="globalSearch" class="search-box" placeholder="Search phone, case, evidence..." onkeydown="if(event.key==='Enter') runGlobalSearch()">
+        <span class="pill info">CONSENT-GATED GPS</span>
+        <span class="pill ok">SHA-256 VAULT</span>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- 1. INTELLIGENCE DASHBOARD -->
+      <section id="sec-dashboard" class="section active">
+        <div class="kpi-grid" id="dashKpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Global Authorized Location &amp; Geofence Overview <span class="pill info" id="dashMapLayerLabel">DARK VECTOR / STREET</span></h2>
+            <div class="map-wrap">
+              <div class="map-toolbar">
+                <span>Authorized GPS Trails, Geofences &amp; Spatial Clusters (Consent Required)</span>
+                <div>
+                  <button class="btn secondary sm" onclick="setMapStyle('street')">Street</button>
+                  <button class="btn secondary sm" onclick="setMapStyle('satellite')">Satellite</button>
+                  <button class="btn secondary sm" onclick="setMapStyle('terrain')">Terrain</button>
+                </div>
+              </div>
+              <canvas id="dashMapCanvas" class="tac-map"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Live Authorized Device Status</h2>
+            <div id="dashDevices"></div>
+            <h3>Evidence Vault Status</h3>
+            <div id="dashEvidence"></div>
+          </div>
+        </div>
+        <div class="grid-2-eq">
+          <div class="card">
+            <h2>Recent Phone Intelligence</h2>
+            <div id="dashPhones"></div>
+          </div>
+          <div class="card">
+            <h2>Recent Audit &amp; Investigation Activity</h2>
+            <div id="dashAudit"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PHONE NUMBER INVESTIGATION -->
+      <section id="sec-phone" class="section">
+        <div class="notice">
+          <strong>Source Attribution Discipline:</strong> Every result separates <em>Verified</em> (ITU-T / numbering plan), <em>Provider-Supplied</em> (authorized live APIs), <em>Inferred</em> (pre-MNP carrier/region &amp; risk score), and <em>Unavailable</em> (live GPS is never derived from a phone number).
+        </div>
+        <div class="card">
+          <h2>Phone OSINT Lookup &amp; Multi-Number Comparison</h2>
+          <div class="form-row">
+            <input id="phInput" placeholder="+16502530000 or +919864012345" value="+16502530000" style="width:260px">
+            <input id="phRegion" placeholder="Region (optional e.g. US, IN)" style="width:180px">
+            <input id="phNotes" placeholder="Investigation note..." style="flex:1;min-width:180px">
+            <label style="font-size:0.8rem"><input type="checkbox" id="phDisposable"> Check Burner Feed</label>
+            <label style="font-size:0.8rem"><input type="checkbox" id="phApi"> Query Live APIs</label>
+            <button class="btn" onclick="runPhoneLookup()">Investigate Number</button>
+          </div>
+          <div class="form-row">
+            <input id="phCompareInput" value="+16502530000, +919864012345, +442079460958, +18005550199" style="flex:1">
+            <button class="btn secondary" onclick="runPhoneCompare()">Compare Multiple Numbers</button>
+          </div>
+        </div>
+        <div id="phoneResultArea"></div>
+        <div id="phoneCompareArea"></div>
+        <div class="card">
+          <h2>Historical Phone Investigation Records</h2>
+          <div id="phoneHistoryTable"></div>
+        </div>
+      </section>
+
+      <!-- 3. LIVE LOCATION INTELLIGENCE -->
+      <section id="sec-location" class="section">
+        <div class="notice warn">
+          <strong>Explicit Authorization Policy:</strong> PhoneScope only accepts GPS telemetry from devices with an explicit, timestamped user consent record. Sharing can be revoked immediately with one click; revoked tokens are rejected with HTTP 403.
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Live Authorized Location Map</h2>
+            <div class="map-wrap">
+              <div class="map-toolbar">
+                <span>Active Authorized Devices &amp; Geofence Zones</span>
+                <div>
+                  <button class="btn secondary sm" onclick="setMapStyle('street')">Street</button>
+                  <button class="btn secondary sm" onclick="setMapStyle('satellite')">Satellite</button>
+                  <button class="btn secondary sm" onclick="setMapStyle('terrain')">Terrain</button>
+                </div>
+              </div>
+              <canvas id="liveMapCanvas" class="tac-map"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Register Explicitly Authorized Device</h2>
+            <div class="form-row"><input id="devLabel" placeholder="Device label (e.g. Field Unit 3)" style="width:100%"></div>
+            <div class="form-row"><input id="devOwner" placeholder="Authorized operator name/ID" style="width:100%"></div>
+            <div class="form-row"><textarea id="devConsentText" placeholder="Explicit user consent statement..."></textarea></div>
+            <div class="form-row">
+              <label><input type="checkbox" id="devConsentCheck"> Explicit user consent granted</label>
+              <button class="btn" onclick="registerDevice()">Authorize Device</button>
+            </div>
+            <div id="devRegResult"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Authorized Devices &amp; Consent Controls</h2>
+          <div id="liveDevicesTable"></div>
+        </div>
+      </section>
+
+      <!-- 4. GEOSPATIAL ANALYSIS -->
+      <section id="sec-geospatial" class="section">
+        <div class="kpi-grid" id="geoKpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Geospatial Movement, Clustering &amp; Route Playback</h2>
+            <div class="map-wrap">
+              <div class="map-toolbar">
+                <span id="playbackLabel">Full Track Playback</span>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <input type="range" id="playbackSlider" min="1" max="10" value="10" oninput="renderGeoMap()">
+                  <button class="btn secondary sm" onclick="setMapStyle('street')">Street</button>
+                  <button class="btn secondary sm" onclick="setMapStyle('satellite')">Satellite</button>
+                  <button class="btn secondary sm" onclick="setMapStyle('terrain')">Terrain</button>
+                </div>
+              </div>
+              <canvas id="geoMapCanvas" class="tac-map"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Coordinate Converter &amp; Haversine Distance Tool</h2>
+            <div class="form-row">
+              <input id="convLat" value="37.7955" style="width:120px" placeholder="Lat">
+              <input id="convLon" value="-122.3937" style="width:120px" placeholder="Lon">
+              <button class="btn sm" onclick="runCoordConvert()">Convert DD/DMS/UTM</button>
+            </div>
+            <div id="convResult" style="margin-bottom:12px"></div>
+            <h3>Detected Spatial Clusters (DBSCAN)</h3>
+            <div id="geoClustersTable"></div>
+            <h3>Geofence Entry / Exit Events</h3>
+            <div id="geoEventsTable"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Authorized Location Movement Timeline</h2>
+          <div id="geoTimelineTable"></div>
+        </div>
+      </section>
+
+      <!-- 5. DIGITAL FORENSICS -->
+      <section id="sec-forensics" class="section">
+        <div class="card">
+          <h2>Forensic Workspace &amp; Cross-Pillar Analytics <span class="pill info" id="forCaseBadge">-</span></h2>
+          <div id="forensicsAnalytics"></div>
+        </div>
+        <div class="card">
+          <h2>Unified Investigation Timeline Reconstruction
+            <span style="display:flex;gap:6px">
+              <select id="tlFilter" class="case-select" onchange="loadForensics()">
+                <option value="">All Event Types</option>
+                <option value="PHONE_INTELLIGENCE">Phone Intelligence</option>
+                <option value="AUTHORIZED_GPS">Authorized GPS</option>
+                <option value="GEOFENCE_EVENT">Geofence Events</option>
+                <option value="EVIDENCE_COLLECTED">Evidence Intake</option>
+                <option value="INVESTIGATION_NOTE">Investigator Notes</option>
+              </select>
+            </span>
+          </h2>
+          <div id="forensicsTimeline"></div>
+        </div>
+      </section>
+
+      <!-- 6. INVESTIGATION MANAGEMENT -->
+      <section id="sec-cases" class="section">
+        <div class="grid-2-eq">
+          <div class="card">
+            <h2>Create New Investigation Case</h2>
+            <div class="form-row"><input id="caseTitle" placeholder="Case title" style="width:100%"></div>
+            <div class="form-row">
+              <select id="caseClass">
+                <option value="INTERNAL">INTERNAL</option>
+                <option value="CONFIDENTIAL">CONFIDENTIAL</option>
+                <option value="DEMONSTRATION">DEMONSTRATION</option>
+              </select>
+              <input id="caseRetention" type="number" value="365" style="width:120px" placeholder="Retention days">
+            </div>
+            <div class="form-row"><textarea id="caseSummary" placeholder="Investigation scope and objective..."></textarea></div>
+            <button class="btn" onclick="createCase()">Create Investigation</button>
+          </div>
+          <div class="card">
+            <h2>Attach Investigator Note to Active Case</h2>
+            <div class="form-row">
+              <select id="noteCat">
+                <option value="OSINT_REVIEW">OSINT_REVIEW</option>
+                <option value="GEOSPATIAL_REVIEW">GEOSPATIAL_REVIEW</option>
+                <option value="FORENSIC_FINDING">FORENSIC_FINDING</option>
+                <option value="GENERAL">GENERAL</option>
+              </select>
+            </div>
+            <div class="form-row"><textarea id="noteContent" placeholder="Enter timestamped analytical observation..."></textarea></div>
+            <button class="btn" onclick="addNote()">Save Note</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>All Investigation Cases</h2>
+          <div id="casesTable"></div>
+        </div>
+      </section>
+
+      <!-- 7. EVIDENCE MANAGEMENT -->
+      <section id="sec-evidence" class="section">
+        <div class="card">
+          <h2>Immutable Evidence Vault (SHA-256 Read-Only Preservation)</h2>
+          <div id="evidenceTable"></div>
+        </div>
+        <div class="grid-2-eq">
+          <div class="card">
+            <h2>Vault New Digital Evidence</h2>
+            <div class="form-row"><input id="evTitle" placeholder="Evidence title" style="width:100%"></div>
+            <div class="form-row">
+              <input id="evType" value="TELECOM_LOG" style="width:160px" placeholder="Type">
+              <input id="evSource" placeholder="Collection source" style="flex:1">
+            </div>
+            <div class="form-row"><input id="evMethod" value="Read-only SHA-256 acquisition" style="width:100%"></div>
+            <div class="form-row"><input id="evFilename" value="capture.txt" style="width:100%"></div>
+            <div class="form-row"><textarea id="evContent" placeholder="Evidence text payload (hashed &amp; stored read-only)..."></textarea></div>
+            <button class="btn" onclick="vaultEvidence()">Ingest &amp; Hash Evidence</button>
+          </div>
+          <div class="card">
+            <h2>Chain-of-Custody Ledger</h2>
+            <div id="custodyPanel" style="color:var(--muted)">Select an evidence item above to inspect its full chain-of-custody history.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. INTELLIGENCE REPORTS -->
+      <section id="sec-reports" class="section">
+        <div class="card">
+          <h2>Forensic Report Generator (Verified Facts vs. Analytical Interpretations)</h2>
+          <div class="form-row">
+            <button class="btn" onclick="downloadReport('pdf')">Download PDF Report</button>
+            <button class="btn secondary" onclick="downloadReport('html')">Download HTML</button>
+            <button class="btn secondary" onclick="downloadReport('json')">Download JSON</button>
+            <button class="btn secondary" onclick="downloadReport('csv')">Download CSV</button>
+            <button class="btn secondary" onclick="downloadReport('txt')">Download TXT</button>
+            <button class="btn secondary" onclick="previewHtmlReport()">Refresh Live Preview</button>
+          </div>
+          <iframe id="reportPreviewFrame" class="report-frame"></iframe>
+        </div>
+      </section>
+
+      <!-- 9. API INTEGRATIONS -->
+      <section id="sec-apis" class="section">
+        <div class="notice">
+          <strong>Provider Transparency:</strong> Free/offline features run locally with zero external API calls. Providers marked <em>PAID SUBSCRIPTION</em> require valid user-supplied credentials via environment variables or Fernet-encrypted vault storage. PhoneScope never fabricates API responses.
+        </div>
+        <div class="card">
+          <h2>Configured Intelligence &amp; Geospatial Providers</h2>
+          <div id="providersTable"></div>
+        </div>
+      </section>
+
+      <!-- 10. SETTINGS & SECURITY -->
+      <section id="sec-security" class="section">
+        <div class="grid-2-eq">
+          <div class="card">
+            <h2>Security Controls &amp; Ethical Guardrails</h2>
+            <ul style="margin:0;padding-left:18px;font-size:0.84rem;color:var(--muted)">
+              <li>PBKDF2-HMAC-SHA256 password hashing (200,000 iterations) &amp; Bearer session tokens.</li>
+              <li>Role-Based Access Control (RBAC): <code>admin</code>, <code>investigator</code>, <code>analyst</code>, <code>viewer</code>.</li>
+              <li>Fernet symmetric encryption for stored external API credentials.</li>
+              <li>Chained SHA-256 immutable audit logging &amp; read-only SHA-256 evidence vault.</li>
+              <li>Strictly prohibits covert tracking, spyware, SS7/IMSI interception, or unconsented GPS.</li>
+            </ul>
+            <div style="margin-top:12px">
+              <button class="btn" onclick="verifyAudit()">Verify Audit Log Hash Chain</button>
+              <span id="auditVerifyBadge" style="margin-left:10px"></span>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Create RBAC User (Admin Only)</h2>
+            <div class="form-row"><input id="newUser" placeholder="Username" style="width:100%"></div>
+            <div class="form-row"><input id="newPass" type="password" placeholder="Password (min 8 chars)" style="width:100%"></div>
+            <div class="form-row">
+              <select id="newRole">
+                <option value="investigator">investigator</option>
+                <option value="analyst">analyst</option>
+                <option value="viewer">viewer</option>
+                <option value="admin">admin</option>
+              </select>
+              <button class="btn" onclick="createRbacUser()">Create User</button>
+            </div>
+            <div id="newUserMsg"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Immutable Chained Security Audit Log</h2>
+          <div id="auditTable"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const STATE = {
+  token: localStorage.getItem('ps_token') || '',
+  user: null,
+  activeCaseId: '',
+  mapStyle: 'street',
+  summary: null,
+  locations: [],
+  geoAnalytics: null,
+  geofences: [],
+  geofenceEvents: [],
+  phones: [],
+};
+
+const TAB_TITLES = {
+  dashboard: '1. Intelligence Dashboard',
+  phone: '2. Phone Number Investigation',
+  location: '3. Live Location Intelligence',
+  geospatial: '4. Geospatial Analysis',
+  forensics: '5. Digital Forensics Workspace',
+  cases: '6. Investigation Management',
+  evidence: '7. Evidence Management & Chain of Custody',
+  reports: '8. Intelligence & Forensic Reports',
+  apis: '9. API Integrations & Provider Health',
+  security: '10. Settings, RBAC & Security Audit',
+};
+
+async function api(path, opts = {}) {
+  const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+  if (STATE.token) headers['Authorization'] = 'Bearer ' + STATE.token;
+  const res = await fetch(path, Object.assign({}, opts, { headers }));
+  if (res.status === 401) {
+    STATE.token = '';
+    localStorage.removeItem('ps_token');
+    document.getElementById('loginOverlay').classList.remove('hidden');
+    throw new Error('Authentication required');
+  }
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: res.statusText }));
+    throw new Error(err.detail || 'Request failed');
+  }
+  const ct = res.headers.get('content-type') || '';
+  if (ct.includes('application/json')) return res.json();
+  return res.text();
+}
+
+async function doLogin() {
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  document.getElementById('loginErr').textContent = '';
+  try {
+    const data = await fetch('/api/v1/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    }).then(async r => {
+      if (!r.ok) throw new Error((await r.json()).detail || 'Login failed');
+      return r.json();
+    });
+    STATE.token = data.token;
+    localStorage.setItem('ps_token', data.token);
+    document.getElementById('loginOverlay').classList.add('hidden');
+    await bootstrap();
+  } catch (e) {
+    document.getElementById('loginErr').textContent = e.message;
+  }
+}
+
+async function doLogout() {
+  try { await api('/api/v1/auth/logout', { method: 'POST' }); } catch {}
+  STATE.token = '';
+  localStorage.removeItem('ps_token');
+  document.getElementById('loginOverlay').classList.remove('hidden');
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  const sec = document.getElementById('sec-' + tab);
+  if (sec) sec.classList.add('active');
+  const btn = document.querySelector(`.nav-btn[data-tab="${tab}"]`);
+  if (btn) btn.classList.add('active');
+  document.getElementById('topbarTitle').textContent = TAB_TITLES[tab] || tab;
+
+  if (tab === 'dashboard') renderDashboard();
+  if (tab === 'phone') loadPhoneSection();
+  if (tab === 'location') loadLocationSection();
+  if (tab === 'geospatial') loadGeospatialSection();
+  if (tab === 'forensics') loadForensics();
+  if (tab === 'cases') loadCasesSection();
+  if (tab === 'evidence') loadEvidenceSection();
+  if (tab === 'reports') previewHtmlReport();
+  if (tab === 'apis') loadProviders();
+  if (tab === 'security') loadSecurity();
+}
+
+function setMapStyle(style) {
+  STATE.mapStyle = style;
+  const lbl = document.getElementById('dashMapLayerLabel');
+  if (lbl) lbl.textContent = style.toUpperCase() + ' LAYER';
+  renderTacticalMap('dashMapCanvas', STATE.locations, STATE.geofences, STATE.geoAnalytics?.clusters || []);
+  renderTacticalMap('liveMapCanvas', STATE.locations, STATE.geofences, []);
+  renderGeoMap();
+}
+
+function renderTacticalMap(canvasId, points, geofences, clusters) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  const W = Math.max(600, Math.floor(rect.width || 760));
+  const H = 390;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // Layer background styling (Street / Satellite / Terrain)
+  const palettes = {
+    street:    { bg: '#0a1220', grid: '#16243d', land: '#101d32', road: '#1e3a5f', text: '#64748b' },
+    satellite: { bg: '#050b0e', grid: '#142d2b', land: '#0b1e1c', road: '#1d4d44', text: '#5eead4' },
+    terrain:   { bg: '#101511', grid: '#233022', land: '#192418', road: '#3a4f33', text: '#a3b18a' },
+  };
+  const pal = palettes[STATE.mapStyle] || palettes.street;
+  ctx.fillStyle = pal.bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Determine bounds
+  const allLats = [], allLons = [];
+  (points || []).forEach(p => { allLats.push(p.latitude); allLons.push(p.longitude); });
+  (geofences || []).forEach(g => { allLats.push(g.center_lat); allLons.push(g.center_lon); });
+  let minLat = allLats.length ? Math.min(...allLats) - 0.006 : 37.77;
+  let maxLat = allLats.length ? Math.max(...allLats) + 0.006 : 37.81;
+  let minLon = allLons.length ? Math.min(...allLons) - 0.010 : -122.43;
+  let maxLon = allLons.length ? Math.max(...allLons) + 0.010 : -122.38;
+  if (maxLat - minLat < 0.005) { minLat -= 0.005; maxLat += 0.005; }
+  if (maxLon - minLon < 0.008) { minLon -= 0.008; maxLon += 0.008; }
+
+  const pad = 42;
+  const projX = lon => pad + ((lon - minLon) / (maxLon - minLon)) * (W - pad * 2);
+  const projY = lat => H - pad - ((lat - minLat) / (maxLat - minLat)) * (H - pad * 2);
+
+  // Graticule & terrain contours
+  ctx.strokeStyle = pal.grid;
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 6; i++) {
+    const x = pad + (i / 6) * (W - pad * 2);
+    const y = pad + (i / 6) * (H - pad * 2);
+    ctx.beginPath(); ctx.moveTo(x, pad); ctx.lineTo(x, H - pad); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+    ctx.fillStyle = pal.text;
+    ctx.font = '10px ui-monospace, monospace';
+    const lonVal = minLon + (i / 6) * (maxLon - minLon);
+    const latVal = maxLat - (i / 6) * (maxLat - minLat);
+    ctx.fillText(lonVal.toFixed(4) + '°', x - 20, H - 14);
+    ctx.fillText(latVal.toFixed(4) + '°', 4, y + 3);
+  }
+
+  // Geofence circles
+  (geofences || []).forEach(g => {
+    const gx = projX(g.center_lon);
+    const gy = projY(g.center_lat);
+    const degPerM = 1 / 111320;
+    const rPx = Math.max(24, Math.min(95, (g.radius_m * degPerM / (maxLat - minLat)) * (H - pad * 2)));
+    ctx.beginPath();
+    ctx.arc(gx, gy, rPx, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+    ctx.fill();
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([5, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#fde68a';
+    ctx.font = 'bold 11px system-ui, sans-serif';
+    ctx.fillText(g.name + ` (${g.radius_m}m)`, gx + 8, gy - rPx - 4);
+  });
+
+  // Spatial cluster halos
+  (clusters || []).forEach(c => {
+    const cx = projX(c.center_lon);
+    const cy = projY(c.center_lat);
+    ctx.beginPath();
+    ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(167, 139, 250, 0.22)';
+    ctx.fill();
+    ctx.strokeStyle = '#a78bfa';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#ddd6fe';
+    ctx.font = '10px ui-monospace, monospace';
+    ctx.fillText(`${c.cluster_id} (${c.point_count} pts)`, cx + 14, cy + 16);
+  });
+
+  // Movement trail polyline
+  if (points && points.length > 1) {
+    ctx.beginPath();
+    points.forEach((p, idx) => {
+      const x = projX(p.longitude), y = projY(p.latitude);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+  }
+
+  // GPS points & active marker
+  (points || []).forEach((p, idx) => {
+    const x = projX(p.longitude), y = projY(p.latitude);
+    const isLast = idx === points.length - 1;
+    ctx.beginPath();
+    ctx.arc(x, y, isLast ? 7 : 4.2, 0, Math.PI * 2);
+    ctx.fillStyle = isLast ? '#22c55e' : '#38bdf8';
+    ctx.fill();
+    ctx.strokeStyle = '#070b12';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    if (isLast || idx === 0) {
+      ctx.fillStyle = '#e6edf7';
+      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.fillText(isLast ? `${p.device_id} LATEST` : `START ${p.recorded_at.slice(11,16)}Z`, x + 10, y + 4);
+    }
+  });
+
+  // Legend
+  ctx.fillStyle = 'rgba(10,16,27,0.85)';
+  ctx.fillRect(W - 210, 10, 198, 66);
+  ctx.strokeStyle = '#233047';
+  ctx.strokeRect(W - 210, 10, 198, 66);
+  ctx.font = '11px system-ui, sans-serif';
+  ctx.fillStyle = '#38bdf8'; ctx.fillText('● Authorized GPS Track', W - 198, 28);
+  ctx.fillStyle = '#f59e0b'; ctx.fillText('◌ Geofence Perimeter', W - 198, 45);
+  ctx.fillStyle = '#a78bfa'; ctx.fillText('◎ DBSCAN Spatial Cluster', W - 198, 62);
+}
+
+async function bootstrap() {
+  STATE.user = await api('/api/v1/auth/me');
+  document.getElementById('navUser').textContent = STATE.user.username;
+  document.getElementById('navRole').textContent = STATE.user.role;
+  await refreshAll();
+
+  const params = new URLSearchParams(window.location.search);
+  const tab = params.get('tab') || 'dashboard';
+  const sub = params.get('sub') || '';
+  switchTab(tab);
+
+  if (tab === 'phone' && sub === 'intel' && STATE.phones.length) {
+    renderPhoneDetail(STATE.phones[0].result);
+  } else if (tab === 'phone' && sub === 'fraud') {
+    const hi = STATE.phones.find(p => p.risk_score > 0) || STATE.phones[0];
+    if (hi) renderPhoneDetail(hi.result);
+    await runPhoneCompare();
+  } else if (tab === 'geospatial' && params.get('mapstyle')) {
+    setMapStyle(params.get('mapstyle'));
+  } else if (tab === 'reports' && sub === 'preview') {
+    await previewHtmlReport();
+  }
+  if (params.get('scroll') === 'bottom') {
+    setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 300);
+  }
+}
+
+async function refreshAll() {
+  STATE.summary = await api('/api/v1/dashboard/summary');
+  const sel = document.getElementById('activeCaseSelect');
+  sel.innerHTML = '';
+  STATE.summary.cases.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.case_id;
+    opt.textContent = `${c.case_id} — ${c.title.slice(0, 42)}`;
+    sel.appendChild(opt);
+  });
+  if (!STATE.activeCaseId && STATE.summary.cases.length) {
+    STATE.activeCaseId = STATE.summary.cases[0].case_id;
+  }
+  sel.value = STATE.activeCaseId;
+  STATE.phones = STATE.summary.recent_phones || [];
+  STATE.geofences = STATE.summary.geofences || [];
+  STATE.geofenceEvents = STATE.summary.recent_geofence_events || [];
+  STATE.locations = await api('/api/v1/location/history' + (STATE.activeCaseId ? `?case_id=${encodeURIComponent(STATE.activeCaseId)}` : ''));
+  STATE.geoAnalytics = await api('/api/v1/geospatial/analyze' + (STATE.activeCaseId ? `?case_id=${encodeURIComponent(STATE.activeCaseId)}` : ''));
+
+  const auditEl = document.getElementById('navAuditStatus');
+  auditEl.textContent = STATE.summary.kpis.audit_chain_intact ? 'INTACT' : 'BROKEN';
+  auditEl.className = 'pill ' + (STATE.summary.kpis.audit_chain_intact ? 'ok' : 'err');
+  renderDashboard();
+}
+
+async function onCaseChange() {
+  STATE.activeCaseId = document.getElementById('activeCaseSelect').value;
+  await refreshAll();
+  const activeTab = document.querySelector('.nav-btn.active')?.dataset.tab || 'dashboard';
+  switchTab(activeTab);
+}
+
+function renderDashboard() {
+  if (!STATE.summary) return;
+  const k = STATE.summary.kpis;
+  document.getElementById('dashKpis').innerHTML = `
+    <div class="kpi"><div class="lbl">Active Cases</div><div class="val" style="color:var(--accent)">${k.active_cases}</div><div class="sub">Forensic investigations</div></div>
+    <div class="kpi"><div class="lbl">Phone Lookups</div><div class="val">${k.phone_lookups}</div><div class="sub">${k.high_risk_numbers} high-risk flagged</div></div>
+    <div class="kpi"><div class="lbl">Authorized Devices</div><div class="val" style="color:var(--green)">${k.active_sharing_devices}/${k.authorized_devices}</div><div class="sub">Consent-verified live</div></div>
+    <div class="kpi"><div class="lbl">Geofence Events</div><div class="val" style="color:var(--yellow)">${k.geofence_events}</div><div class="sub">${k.geofences} active perimeters</div></div>
+    <div class="kpi"><div class="lbl">Vaulted Evidence</div><div class="val">${k.evidence_items}</div><div class="sub">SHA-256 read-only</div></div>
+    <div class="kpi"><div class="lbl">Audit Integrity</div><div class="val" style="color:${k.audit_chain_intact?'var(--green)':'var(--red)'}">${k.audit_chain_intact?'VERIFIED':'ALERT'}</div><div class="sub">Chained SHA-256 log</div></div>
+  `;
+  renderTacticalMap('dashMapCanvas', STATE.locations, STATE.geofences, STATE.geoAnalytics?.clusters || []);
+
+  document.getElementById('dashDevices').innerHTML = STATE.summary.devices.map(d => `
+    <div class="kv">
+      <span><strong>${esc(d.label)}</strong> (${esc(d.device_id)})</span>
+      <span>
+        <span class="pill ${d.sharing_active?'ok':'err'}">${d.sharing_active?'SHARING':'REVOKED'}</span>
+        ${d.battery_pct!=null ? `🔋 ${d.battery_pct}%` : ''} ${esc(d.network_type||'')}
+      </span>
+    </div>
+  `).join('') || '<div style="color:var(--muted)">No authorized devices registered.</div>';
+
+  document.getElementById('dashEvidence').innerHTML = STATE.summary.recent_evidence.map(e => `
+    <div class="kv">
+      <span><strong>${esc(e.evidence_id)}</strong> ${esc(e.title)}</span>
+      <code>${esc(e.sha256_hash.slice(0,16))}...</code>
+    </div>
+  `).join('') || '<div style="color:var(--muted)">No evidence items yet.</div>';
+
+  document.getElementById('dashPhones').innerHTML = `<table><thead><tr><th>E.164</th><th>Region / Circle</th><th>Risk</th><th>Conf.</th></tr></thead><tbody>` +
+    STATE.phones.slice(0, 6).map(p => {
+      const m = p.result?.metadata || {};
+      return `<tr><td><strong>${esc(p.e164)}</strong></td><td>${esc(m.city_or_region || m.country_name)}</td>
+        <td><span class="pill ${p.risk_level.toLowerCase()}">${p.risk_score}/100 ${esc(p.risk_level)}</span></td>
+        <td>${p.confidence_score.toFixed(2)}</td></tr>`;
+    }).join('') + '</tbody></table>';
+
+  document.getElementById('dashAudit').innerHTML = `<table><thead><tr><th>UTC</th><th>Actor</th><th>Action</th><th>Resource</th></tr></thead><tbody>` +
+    STATE.summary.recent_audit.slice(0, 6).map(a => `
+      <tr><td class="mono">${esc(a.timestamp.slice(11,19))}Z</td><td>${esc(a.actor)}</td><td><span class="pill info">${esc(a.action)}</span></td><td>${esc(a.resource_id)}</td></tr>
+    `).join('') + '</tbody></table>';
+}
+
+async function runPhoneLookup() {
+  const res = await api('/api/v1/phone/investigate', {
+    method: 'POST',
+    body: JSON.stringify({
+      number: document.getElementById('phInput').value,
+      region: document.getElementById('phRegion').value || null,
+      notes: document.getElementById('phNotes').value,
+      check_disposable: document.getElementById('phDisposable').checked,
+      use_apis: document.getElementById('phApi').checked,
+      case_id: STATE.activeCaseId || null,
+    }),
+  });
+  renderPhoneDetail(res);
+  await loadPhoneSection();
+}
+
+function renderPhoneDetail(r) {
+  if (!r) return;
+  if (!r.parsed) {
+    document.getElementById('phoneResultArea').innerHTML = `<div class="card"><span class="pill err">PARSE ERROR</span> ${esc(r.error)}</div>`;
+    return;
+  }
+  const m = r.metadata, risk = r.risk, attr = r.source_attribution || {}, conf = r.confidence || {score:0,band:'LOW',factors:[]}, cc = r.carrier_comparison || {};
+  const riskColor = risk.level === 'HIGH' ? 'var(--red)' : (risk.level === 'MEDIUM' ? 'var(--yellow)' : 'var(--green)');
+  const renderKv = obj => Object.entries(obj || {}).map(([k,v]) =>
+    `<div class="kv"><span>${esc(k)}</span><span>${esc(typeof v === 'object' ? (Array.isArray(v) ? (v.length > 3 ? v.slice(0, 3).join(', ') + ' (+' + (v.length - 3) + ' more)' : v.join(', ')) : JSON.stringify(v)) : v)}</span></div>`
+  ).join('') || '<div style="color:var(--muted);font-size:0.8rem">None</div>';
+
+  document.getElementById('phoneResultArea').innerHTML = `
+    <div class="card">
+      <h2>
+        <span>${esc(r.formats.e164)} &mdash; ${esc(m.country_name)} (${esc(m.iso_region)})</span>
+        <span>
+          <span class="pill ${risk.level.toLowerCase()}">FRAUD RISK ${risk.score}/100 (${esc(risk.level)})</span>
+          <span class="pill info">CONFIDENCE ${conf.score.toFixed(2)} (${esc(conf.band)})</span>
+        </span>
+      </h2>
+      <div class="grid-2-eq">
+        <div>
+          <h3>Fraud Risk Assessment &amp; Explainability</h3>
+          <div class="risk-bar-bg"><div class="risk-bar-fill" style="width:${Math.max(4, risk.score)}%;background:${riskColor}"></div></div>
+          <ul style="margin:6px 0;padding-left:18px;font-size:0.83rem">${risk.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+          <h3>Carrier &amp; Number Portability Comparison</h3>
+          <div class="kv"><span>Portability Status</span><strong>${esc(cc.status || 'PRE_MNP_ONLY')}</strong></div>
+          <div class="kv"><span>Original Carrier (Inferred)</span><span>${esc(cc.original_carrier_inferred || m.carrier_original)}</span></div>
+          <div class="kv"><span>Live Carrier (Provider)</span><span>${esc(cc.live_carrier_provider_supplied || 'Not configured')}</span></div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:4px">${esc(cc.note || '')}</div>
+        </div>
+        <div>
+          <h3>Confidence Breakdown</h3>
+          <ul style="margin:6px 0;padding-left:18px;font-size:0.82rem;color:var(--muted)">${conf.factors.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+          <h3>Telecom Formats</h3>
+          <div class="kv"><span>International</span><span>${esc(r.formats.international)}</span></div>
+          <div class="kv"><span>National</span><span>${esc(r.formats.national)}</span></div>
+          <div class="kv"><span>Area / NDC</span><span>${esc(m.area_code || 'N/A')} (${esc(m.area_code_type || 'N/A')})</span></div>
+          <div class="kv"><span>Line Type</span><span>${esc(m.line_type)}</span></div>
+        </div>
+      </div>
+      <div class="attr-grid">
+        <div class="attr-box verified"><h4 style="color:var(--green)">Verified Information</h4>${renderKv(attr.verified)}</div>
+        <div class="attr-box provider"><h4 style="color:var(--accent)">Provider-Supplied Information</h4>${renderKv(attr.provider_supplied)}</div>
+        <div class="attr-box inferred"><h4 style="color:var(--yellow)">Inferred Information</h4>${renderKv(attr.inferred)}</div>
+        <div class="attr-box unavailable"><h4 style="color:var(--red)">Unavailable Information</h4>${renderKv(attr.unavailable)}</div>
+      </div>
+    </div>`;
+}
+
+async function runPhoneCompare() {
+  const raw = document.getElementById('phCompareInput').value.split(',').map(s => s.trim()).filter(Boolean);
+  if (raw.length < 2) return;
+  const cmp = await api('/api/v1/phone/compare', { method: 'POST', body: JSON.stringify({ numbers: raw }) });
+  document.getElementById('phoneCompareArea').innerHTML = `
+    <div class="card">
+      <h2>Multi-Number Intelligence Comparison (${cmp.parsed_count}/${cmp.total_submitted} parsed)</h2>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">Risk Range</div><div class="val">${cmp.risk_summary.min_score}–${cmp.risk_summary.max_score}</div><div class="sub">Avg ${cmp.risk_summary.avg_score}/100</div></div>
+        <div class="kpi"><div class="lbl">Shared Countries</div><div class="val">${cmp.shared_attributes.countries.length}</div><div class="sub">${esc(cmp.shared_attributes.countries.join(', ') || 'None')}</div></div>
+        <div class="kpi"><div class="lbl">Shared Carriers</div><div class="val">${cmp.shared_attributes.carriers.length}</div><div class="sub">${esc(cmp.shared_attributes.carriers.join(', ') || 'None')}</div></div>
+        <div class="kpi"><div class="lbl">High-Risk Count</div><div class="val" style="color:var(--red)">${cmp.risk_summary.high_risk_count}</div><div class="sub">Flagged in batch</div></div>
+      </div>
+      <table><thead><tr><th>E.164</th><th>Country</th><th>Area / Circle</th><th>Carrier (Orig)</th><th>Line Type</th><th>Risk</th><th>Conf.</th></tr></thead><tbody>` +
+      cmp.records.filter(x => x.parsed).map(r => `
+        <tr><td><strong>${esc(r.formats.e164)}</strong></td><td>${esc(r.metadata.country_name)}</td><td>${esc(r.metadata.city_or_region)}</td>
+        <td>${esc(r.metadata.carrier_original)}</td><td>${esc(r.metadata.line_type)}</td>
+        <td><span class="pill ${r.risk.level.toLowerCase()}">${r.risk.score}/100 ${esc(r.risk.level)}</span></td>
+        <td>${r.confidence.score.toFixed(2)}</td></tr>
+      `).join('') + '</tbody></table></div>';
+}
+
+async function loadPhoneSection() {
+  const hist = await api('/api/v1/phone/history' + (STATE.activeCaseId ? `?case_id=${encodeURIComponent(STATE.activeCaseId)}` : ''));
+  STATE.phones = hist;
+  if (hist.length && !document.getElementById('phoneResultArea').innerHTML) {
+    renderPhoneDetail(hist[0].result);
+  }
+  document.getElementById('phoneHistoryTable').innerHTML = `<table><thead><tr><th>ID</th><th>E.164</th><th>Country / Circle</th><th>Carrier</th><th>Risk</th><th>Notes</th><th>UTC</th></tr></thead><tbody>` +
+    hist.map(p => {
+      const m = p.result?.metadata || {};
+      return `<tr><td class="mono">${esc(p.lookup_id)}</td><td><strong>${esc(p.e164)}</strong></td><td>${esc(m.city_or_region || m.country_name)}</td>
+        <td>${esc(m.carrier_original)}</td><td><span class="pill ${p.risk_level.toLowerCase()}">${p.risk_score}/100</span></td>
+        <td>${esc(p.notes)}</td><td class="mono">${esc(p.created_at)}</td></tr>`;
+    }).join('') + '</tbody></table>';
+}
+
+async function loadLocationSection() {
+  const devs = await api('/api/v1/devices');
+  renderTacticalMap('liveMapCanvas', STATE.locations, STATE.geofences, []);
+  document.getElementById('liveDevicesTable').innerHTML = `<table><thead><tr><th>Device</th><th>Platform</th><th>Consent &amp; Status</th><th>Last GPS</th><th>Telemetry</th><th>Action</th></tr></thead><tbody>` +
+    devs.map(d => `
+      <tr>
+        <td><strong>${esc(d.label)}</strong><div class="mono">${esc(d.device_id)}</div></td>
+        <td>${esc(d.platform)}</td>
+        <td><span class="pill ${d.sharing_active?'ok':'err'}">${d.sharing_active?'AUTHORIZED ACTIVE':'REVOKED'}</span>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:3px">${esc(d.consent_statement)}</div></td>
+        <td class="mono">${d.last_lat!=null ? `${d.last_lat.toFixed(5)}, ${d.last_lon.toFixed(5)}<br>±${d.last_accuracy_m||'?'}m` : 'No fix yet'}</td>
+        <td>Battery: ${d.battery_pct??'N/A'}%<br>Net: ${esc(d.network_type||'N/A')}<br><span class="mono">${esc(d.last_seen_at||'')}</span></td>
+        <td>${d.sharing_active ? `<button class="btn danger sm" onclick="revokeDevice('${esc(d.device_id)}')">Revoke Now</button>` : '<span style="color:var(--muted)">Revoked</span>'}</td>
+      </tr>
+    `).join('') + '</tbody></table>';
+}
+
+async function registerDevice() {
+  try {
+    const res = await api('/api/v1/devices', {
+      method: 'POST',
+      body: JSON.stringify({
+        label: document.getElementById('devLabel').value,
+        owner_label: document.getElementById('devOwner').value,
+        consent_statement: document.getElementById('devConsentText').value,
+        consent_granted: document.getElementById('devConsentCheck').checked,
+        case_id: STATE.activeCaseId || null,
+      }),
+    });
+    document.getElementById('devRegResult').innerHTML = `<div class="notice">Authorized <strong>${esc(res.device_id)}</strong>. Sync token (copy once for Android Companion): <code>${esc(res.device_token)}</code></div>`;
+    await loadLocationSection();
+  } catch (e) {
+    document.getElementById('devRegResult').innerHTML = `<div class="notice warn">${esc(e.message)}</div>`;
+  }
+}
+
+async function revokeDevice(id) {
+  await api(`/api/v1/devices/${encodeURIComponent(id)}/revoke`, { method: 'POST' });
+  await refreshAll();
+  await loadLocationSection();
+}
+
+async function loadGeospatialSection() {
+  const g = STATE.geoAnalytics || { point_count:0, total_distance_km:0, avg_speed_mps:0, max_speed_mps:0, clusters:[], density_grid:[] };
+  document.getElementById('geoKpis').innerHTML = `
+    <div class="kpi"><div class="lbl">GPS Points</div><div class="val">${g.point_count}</div><div class="sub">Authorized fixes</div></div>
+    <div class="kpi"><div class="lbl">Distance Travelled</div><div class="val" style="color:var(--accent)">${g.total_distance_km} km</div><div class="sub">${g.total_distance_m} m total</div></div>
+    <div class="kpi"><div class="lbl">Speed (Avg / Max)</div><div class="val">${g.avg_speed_mps} / ${g.max_speed_mps}</div><div class="sub">meters / second</div></div>
+    <div class="kpi"><div class="lbl">Spatial Clusters</div><div class="val" style="color:var(--purple)">${g.clusters.length}</div><div class="sub">DBSCAN (250m radius)</div></div>
+    <div class="kpi"><div class="lbl">Density Cells</div><div class="val">${g.density_grid.length}</div><div class="sub">0.005° grid bins</div></div>
+  `;
+  const slider = document.getElementById('playbackSlider');
+  slider.max = Math.max(1, STATE.locations.length);
+  slider.value = Math.max(1, STATE.locations.length);
+  renderGeoMap();
+  runCoordConvert();
+
+  document.getElementById('geoClustersTable').innerHTML = `<table><thead><tr><th>Cluster</th><th>Points</th><th>Center (Lat, Lon)</th><th>Radius</th></tr></thead><tbody>` +
+    (g.clusters.map(c => `<tr><td><span class="pill purple">${esc(c.cluster_id)}</span></td><td>${c.point_count}</td><td class="mono">${c.center_lat}, ${c.center_lon}</td><td>${c.radius_m} m</td></tr>`).join('') || '<tr><td colspan="4">No clusters detected</td></tr>') + '</tbody></table>';
+
+  document.getElementById('geoEventsTable').innerHTML = `<table><thead><tr><th>UTC</th><th>Event</th><th>Geofence</th><th>Distance</th></tr></thead><tbody>` +
+    (STATE.geofenceEvents.map(e => `<tr><td class="mono">${esc(e.recorded_at)}</td><td><span class="pill ${e.event_type==='ENTER'?'ok':'warn'}">${esc(e.event_type)}</span></td><td>${esc(e.geofence_name)}</td><td>${e.distance_m} m</td></tr>`).join('') || '<tr><td colspan="4">No geofence transitions</td></tr>') + '</tbody></table>';
+
+  document.getElementById('geoTimelineTable').innerHTML = `<table><thead><tr><th>Timestamp (UTC)</th><th>Device</th><th>Latitude</th><th>Longitude</th><th>Accuracy</th><th>Speed</th><th>Heading</th><th>Battery / Net</th></tr></thead><tbody>` +
+    STATE.locations.map(l => `<tr><td class="mono">${esc(l.recorded_at)}</td><td>${esc(l.device_id)}</td><td class="mono">${l.latitude.toFixed(5)}</td><td class="mono">${l.longitude.toFixed(5)}</td><td>±${l.accuracy_m??'?'}m</td><td>${l.speed_mps??0} m/s</td><td>${l.heading_deg??'-'}°</td><td>${l.battery_pct??'?'}% ${esc(l.network_type||'')}</td></tr>`).join('') + '</tbody></table>';
+}
+
+function renderGeoMap() {
+  const n = parseInt(document.getElementById('playbackSlider')?.value || STATE.locations.length, 10);
+  const subset = STATE.locations.slice(0, Math.max(1, n));
+  const lbl = document.getElementById('playbackLabel');
+  if (lbl && subset.length) lbl.textContent = `Playback: ${subset.length}/${STATE.locations.length} fixes (${subset[subset.length-1].recorded_at})`;
+  renderTacticalMap('geoMapCanvas', subset, STATE.geofences, STATE.geoAnalytics?.clusters || []);
+}
+
+async function runCoordConvert() {
+  const lat = parseFloat(document.getElementById('convLat').value);
+  const lon = parseFloat(document.getElementById('convLon').value);
+  if (isNaN(lat) || isNaN(lon)) return;
+  const res = await api(`/api/v1/geospatial/convert?lat=${lat}&lon=${lon}`);
+  document.getElementById('convResult').innerHTML = `
+    <div class="kv"><span>DMS</span><code>${esc(res.dms.lat)}, ${esc(res.dms.lon)}</code></div>
+    <div class="kv"><span>UTM Zone</span><code>${esc(res.utm_zone)}</code></div>
+    <div class="kv"><span>Geo URI</span><code>${esc(res.geo_uri)}</code></div>
+  `;
+}
+
+async function loadForensics() {
+  if (!STATE.activeCaseId) return;
+  document.getElementById('forCaseBadge').textContent = STATE.activeCaseId;
+  const [an, tl] = await Promise.all([
+    api(`/api/v1/cases/${encodeURIComponent(STATE.activeCaseId)}/analytics`),
+    api(`/api/v1/cases/${encodeURIComponent(STATE.activeCaseId)}/timeline` + (document.getElementById('tlFilter').value ? `?event_type=${document.getElementById('tlFilter').value}` : '')),
+  ]);
+  document.getElementById('forensicsAnalytics').innerHTML = `
+    <div class="kpi-grid">
+      <div class="kpi"><div class="lbl">Overall Confidence</div><div class="val" style="color:var(--accent)">${an.overall_confidence.toFixed(2)}</div><div class="sub">Cross-pillar score</div></div>
+      <div class="kpi"><div class="lbl">Evidence Integrity</div><div class="val" style="color:${an.evidence_integrity.all_intact?'var(--green)':'var(--red)'}">${an.evidence_integrity.all_intact?'ALL INTACT':'ALERT'}</div><div class="sub">${an.evidence_integrity.total_items} SHA-256 verified</div></div>
+      <div class="kpi"><div class="lbl">Timeline Events</div><div class="val">${an.timeline_event_count}</div><div class="sub">Unified chronological</div></div>
+      <div class="kpi"><div class="lbl">Avg Phone Risk</div><div class="val">${an.phone_analytics.avg_risk_score}/100</div><div class="sub">${an.phone_analytics.count} phone records</div></div>
+    </div>
+    <div class="grid-2-eq">
+      <div class="attr-box verified"><h4 style="color:var(--green)">Explainable Analytical Conclusions</h4><ul style="margin:0;padding-left:18px;font-size:0.82rem">${an.explanations.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      <div class="attr-box inferred"><h4 style="color:var(--yellow)">Missing Data &amp; Uncertainties</h4><ul style="margin:0;padding-left:18px;font-size:0.82rem">${(an.uncertainties_and_limitations.map(x => `<li>${esc(x)}</li>`).join('')) || '<li>No major gaps detected.</li>'}</ul></div>
+    </div>`;
+
+  document.getElementById('forensicsTimeline').innerHTML = tl.map(e => `
+    <div class="timeline-item ${esc(e.event_type)}">
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px">
+        <strong>${esc(e.title)}</strong>
+        <span><span class="pill info">${esc(e.event_type)}</span> <span class="pill purple">${esc(e.fact_class)}</span> <span class="mono">${esc(e.timestamp)}</span></span>
+      </div>
+      <div style="font-size:0.82rem;color:var(--muted)">${esc(e.summary)} &middot; Source: ${esc(e.source)} (${esc(e.ref_id)})</div>
+    </div>
+  `).join('') || '<div style="color:var(--muted)">No timeline events match the current filter.</div>';
+}
+
+async function loadCasesSection() {
+  const cases = await api('/api/v1/cases');
+  document.getElementById('casesTable').innerHTML = `<table><thead><tr><th>Case ID</th><th>Title</th><th>Class</th><th>Status</th><th>Phones</th><th>Devices</th><th>Evidence</th><th>Updated</th></tr></thead><tbody>` +
+    cases.map(c => `<tr><td class="mono"><strong>${esc(c.case_id)}</strong></td><td>${esc(c.title)}</td><td><span class="pill info">${esc(c.classification)}</span></td>
+      <td><span class="pill ok">${esc(c.status)}</span></td><td>${c.phone_count}</td><td>${c.device_count}</td><td>${c.evidence_count}</td><td class="mono">${esc(c.updated_at)}</td></tr>`).join('') + '</tbody></table>';
+}
+
+async function createCase() {
+  await api('/api/v1/cases', {
+    method: 'POST',
+    body: JSON.stringify({
+      title: document.getElementById('caseTitle').value,
+      classification: document.getElementById('caseClass').value,
+      summary: document.getElementById('caseSummary').value,
+      retention_days: parseInt(document.getElementById('caseRetention').value || '365', 10),
+    }),
+  });
+  document.getElementById('caseTitle').value = '';
+  document.getElementById('caseSummary').value = '';
+  await refreshAll();
+  await loadCasesSection();
+}
+
+async function addNote() {
+  if (!STATE.activeCaseId) return;
+  await api(`/api/v1/cases/${encodeURIComponent(STATE.activeCaseId)}/notes`, {
+    method: 'POST',
+    body: JSON.stringify({ category: document.getElementById('noteCat').value, content: document.getElementById('noteContent').value }),
+  });
+  document.getElementById('noteContent').value = '';
+  await loadForensics();
+}
+
+async function loadEvidenceSection() {
+  const items = await api('/api/v1/evidence' + (STATE.activeCaseId ? `?case_id=${encodeURIComponent(STATE.activeCaseId)}` : ''));
+  document.getElementById('evidenceTable').innerHTML = `<table><thead><tr><th>Evidence ID</th><th>Title</th><th>Type</th><th>Source</th><th>SHA-256 Digest</th><th>Custody</th><th>Actions</th></tr></thead><tbody>` +
+    items.map(e => `<tr>
+      <td class="mono"><strong>${esc(e.evidence_id)}</strong></td>
+      <td>${esc(e.title)}<div style="font-size:0.76rem;color:var(--muted)">${esc(e.original_filename)} (${e.byte_size} B)</div></td>
+      <td><span class="pill info">${esc(e.evidence_type)}</span></td>
+      <td>${esc(e.source)}</td>
+      <td><code>${esc(e.sha256_hash)}</code></td>
+      <td>${e.custody_count} entries</td>
+      <td>
+        <button class="btn sm" onclick="verifyEv('${esc(e.evidence_id)}')">Verify SHA-256</button>
+        <button class="btn secondary sm" onclick="inspectCustody('${esc(e.evidence_id)}')">Custody</button>
+      </td>
+    </tr>`).join('') + '</tbody></table>';
+  if (items.length) inspectCustody(items[0].evidence_id);
+}
+
+async function verifyEv(id) {
+  const res = await api(`/api/v1/evidence/${encodeURIComponent(id)}/verify`, { method: 'POST' });
+  alert(`Evidence ${id} SHA-256 verification: ${res.intact ? 'INTACT (PASSED)' : 'MISMATCH!'}\nDigest: ${res.actual_sha256}`);
+  await inspectCustody(id);
+}
+
+async function inspectCustody(id) {
+  const ev = await api(`/api/v1/evidence/${encodeURIComponent(id)}`);
+  document.getElementById('custodyPanel').innerHTML = `
+    <div style="margin-bottom:8px"><strong>${esc(ev.evidence_id)}</strong> &mdash; ${esc(ev.title)}</div>
+    <table><thead><tr><th>UTC</th><th>Action</th><th>Actor</th><th>Notes</th></tr></thead><tbody>` +
+    ev.chain_of_custody.map(c => `<tr><td class="mono">${esc(c.timestamp)}</td><td><span class="pill ${c.action==='VERIFIED'?'ok':'info'}">${esc(c.action)}</span></td><td>${esc(c.actor)} (${esc(c.role)})</td><td>${esc(c.notes)}</td></tr>`).join('') + '</tbody></table>';
+}
+
+async function vaultEvidence() {
+  if (!STATE.activeCaseId) return;
+  const text = document.getElementById('evContent').value;
+  await api('/api/v1/evidence', {
+    method: 'POST',
+    body: JSON.stringify({
+      case_id: STATE.activeCaseId,
+      title: document.getElementById('evTitle').value,
+      evidence_type: document.getElementById('evType').value,
+      source: document.getElementById('evSource').value,
+      methodology: document.getElementById('evMethod').value,
+      description: 'Vaulted via PhoneScope web dashboard',
+      filename: document.getElementById('evFilename').value,
+      content_base64: btoa(unescape(encodeURIComponent(text))),
+    }),
+  });
+  document.getElementById('evTitle').value = '';
+  document.getElementById('evContent').value = '';
+  await loadEvidenceSection();
+}
+
+async function previewHtmlReport() {
+  if (!STATE.activeCaseId) return;
+  const htmlDoc = await api(`/api/v1/cases/${encodeURIComponent(STATE.activeCaseId)}/report/html`);
+  document.getElementById('reportPreviewFrame').srcdoc = htmlDoc;
+}
+
+async function downloadReport(fmt) {
+  if (!STATE.activeCaseId) return;
+  const res = await fetch(`/api/v1/cases/${encodeURIComponent(STATE.activeCaseId)}/report/${fmt}`, {
+    headers: { 'Authorization': 'Bearer ' + STATE.token },
+  });
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `phonescope_forensic_${STATE.activeCaseId}.${fmt}`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function loadProviders() {
+  const list = await api('/api/v1/providers');
+  document.getElementById('providersTable').innerHTML = `<table><thead><tr><th>Provider</th><th>Category</th><th>Tier</th><th>Credential Source</th><th>Status</th><th>Action</th></tr></thead><tbody>` +
+    list.map(p => `<tr>
+      <td><strong>${esc(p.display_name)}</strong><div class="mono">${esc(p.env_vars.join(', ') || 'No key required')}</div></td>
+      <td>${esc(p.category)}</td>
+      <td><span class="pill ${p.requires_paid_subscription?'warn':'ok'}">${p.requires_paid_subscription?'PAID SUBSCRIPTION':'FREE / PUBLIC'}</span></td>
+      <td>${esc(p.credential_source)}</td>
+      <td><span class="pill ${p.configured?'ok':'warn'}">${esc(p.health_status)}</span></td>
+      <td><button class="btn secondary sm" onclick="checkProvider('${esc(p.provider_name)}')">Health Check</button></td>
+    </tr>`).join('') + '</tbody></table>';
+}
+
+async function checkProvider(name) {
+  await api(`/api/v1/providers/${encodeURIComponent(name)}/health`, { method: 'POST' });
+  await loadProviders();
+}
+
+async function loadSecurity() {
+  const logs = await api('/api/v1/audit/logs?limit=30');
+  document.getElementById('auditTable').innerHTML = `<table><thead><tr><th>ID</th><th>Timestamp (UTC)</th><th>Actor</th><th>Action</th><th>Resource</th><th>Chained SHA-256</th></tr></thead><tbody>` +
+    logs.map(l => `<tr><td>${l.log_id}</td><td class="mono">${esc(l.timestamp)}</td><td>${esc(l.actor)} (${esc(l.role)})</td><td><span class="pill info">${esc(l.action)}</span></td><td>${esc(l.resource_id)}</td><td><code>${esc(l.entry_hash.slice(0,22))}...</code></td></tr>`).join('') + '</tbody></table>';
+  await verifyAudit();
+}
+
+async function verifyAudit() {
+  const v = await api('/api/v1/audit/verify');
+  document.getElementById('auditVerifyBadge').innerHTML = `<span class="pill ${v.intact?'ok':'err'}">${v.intact ? `INTACT (${v.total_entries} chained entries)` : 'TAMPER DETECTED'}</span>`;
+}
+
+async function createRbacUser() {
+  try {
+    const res = await api('/api/v1/users', {
+      method: 'POST',
+      body: JSON.stringify({
+        username: document.getElementById('newUser').value,
+        password: document.getElementById('newPass').value,
+        role: document.getElementById('newRole').value,
+      }),
+    });
+    document.getElementById('newUserMsg').innerHTML = `<div class="notice">Created RBAC user <strong>${esc(res.username)}</strong> (${esc(res.role)}).</div>`;
+  } catch (e) {
+    document.getElementById('newUserMsg').innerHTML = `<div class="notice warn">${esc(e.message)}</div>`;
+  }
+}
+
+function runGlobalSearch() {
+  const q = document.getElementById('globalSearch').value.trim();
+  if (!q) return;
+  if (q.startsWith('+') || /^\d{7,}$/.test(q)) {
+    document.getElementById('phInput').value = q;
+    switchTab('phone');
+    runPhoneLookup();
+  }
+}
+
+// Auto-bootstrap if token already stored or demo mode requested via URL param
+window.addEventListener('DOMContentLoaded', async () => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('demo_login') === '1' && !STATE.token) {
+    await doLogin();
+    return;
+  }
+  if (STATE.token) {
+    document.getElementById('loginOverlay').classList.add('hidden');
+    try { await bootstrap(); } catch {}
+  }
+});
+</script>
+</body>
+</html>

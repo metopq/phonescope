@@ -965,6 +965,55 @@ def export_reports(results: List[Dict[str, Any]], fmt: str, out_dir: Path) -> Li
         p.write_text("\n".join(lines) + "\n", encoding="utf-8")
         saved.append(p)
 
+    if "pdf" in formats:
+        try:
+            from io import BytesIO
+            from reportlab.lib import colors as rl_colors
+            from reportlab.lib.pagesizes import letter
+            from reportlab.lib.styles import getSampleStyleSheet
+            from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+            pdf_path = out_dir / f"phonescope_{stamp}.pdf"
+            buf = BytesIO()
+            doc = SimpleDocTemplate(buf, pagesize=letter, title=f"PhoneScope v{__version__} Report")
+            styles = getSampleStyleSheet()
+            story = [
+                Paragraph(f"<b>PhoneScope v{__version__} — Phone Intelligence Report</b>", styles["Title"]),
+                Paragraph(f"Generated: {stamp} | Entries: {len(results)} | Version: {__version__}", styles["Normal"]),
+                Spacer(1, 12),
+            ]
+            rows = [["Input", "E.164", "Country", "Carrier", "Line Type", "Risk"]]
+            for r in results:
+                if not r.get("parsed"):
+                    rows.append([str(r.get("input", "")), "INVALID", "-", "-", "-", r.get("error", "Parse error")])
+                else:
+                    fmts = r["formats"]
+                    meta = r["metadata"]
+                    risk = r["risk"]
+                    rows.append([
+                        str(r.get("input", "")),
+                        str(fmts.get("e164", "")),
+                        f"{meta.get('country_name', '')} ({meta.get('iso_region', '')})",
+                        str(meta.get("carrier_original", "")),
+                        str(meta.get("line_type", "")),
+                        f"{risk.get('score', 0)}/100 ({risk.get('level', '')})",
+                    ])
+            tbl = Table(rows, repeatRows=1)
+            tbl.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), rl_colors.HexColor("#0f172a")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), rl_colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("GRID", (0, 0), (-1, -1), 0.5, rl_colors.HexColor("#cbd5e1")),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [rl_colors.white, rl_colors.HexColor("#f8fafc")]),
+            ]))
+            story.append(tbl)
+            doc.build(story)
+            pdf_path.write_bytes(buf.getvalue())
+            saved.append(pdf_path)
+        except Exception as exc:
+            print(f"[!] PDF export skipped (install reportlab): {exc}", file=sys.stderr)
+
     return saved
 
 
@@ -1080,13 +1129,20 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--api", action="store_true", help="Query optional Twilio CNAM / Numverify / AbstractAPI keys")
     parser.add_argument(
         "-e", "--export",
-        choices=["html", "json", "csv", "txt", "all"],
-        help="Export reports into ./reports/ (includes dark-mode HTML dossier)",
+        choices=["html", "json", "csv", "txt", "pdf", "all"],
+        help="Export reports into ./reports/ (supports HTML, JSON, CSV, TXT, PDF, or all)",
     )
     parser.add_argument("-o", "--out-dir", default="reports", help="Output directory for exported reports")
     parser.add_argument("--countries", action="store_true", help="List all 240+ supported ISO country & calling codes")
     parser.add_argument("--json", action="store_true", dest="json_stdout", help="Print raw JSON output to stdout")
     parser.add_argument("--no-color", action="store_true", help="Disable ANSI terminal colors")
+    parser.add_argument("--dashboard", action="store_true", help="Launch the PhoneScope v2.0.1 Intelligence, Geospatial & Digital Forensics web dashboard")
+    parser.add_argument("--host", default="127.0.0.1", help="Host interface for --dashboard (default: 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=8080, help="Port for --dashboard (default: 8080)")
+    parser.add_argument("--seed-demo", action="store_true", help="Seed safe synthetic demonstration case (DEMO-CASE-2026-001) into the platform database")
+    parser.add_argument("--db", help="Optional custom SQLite database path for platform persistence")
+    parser.add_argument("--compare", nargs="+", metavar="NUMBER", help="Compare two or more phone numbers side-by-side with source attribution & confidence")
+    parser.add_argument("--case-id", help="Attach CLI phone lookup(s) to a forensic investigation case ID in the platform database")
     parser.add_argument("-v", "--version", action="version", version=f"PhoneScope {__version__}")
     return parser
 
@@ -1100,6 +1156,53 @@ def main() -> int:
 
     if args.countries:
         print_supported_countries()
+        return 0
+
+    db_path = Path(args.db).expanduser() if getattr(args, "db", None) else None
+
+    if getattr(args, "seed_demo", False):
+        from phonescope_core.demo_seed import seed_safe_demo_data
+        seeded = seed_safe_demo_data(db_path=db_path)
+        if not args.json_stdout:
+            print(Colors.green(f"[+] Safe demo dataset ready: {seeded.get('case_id')} (v{__version__})"))
+        if not getattr(args, "dashboard", False) and not args.number and not args.file and not args.extract and not getattr(args, "compare", None):
+            if args.json_stdout:
+                print(json.dumps(seeded, indent=2, ensure_ascii=False))
+            return 0
+
+    if getattr(args, "dashboard", False):
+        import uvicorn
+        from phonescope_core.web_app import create_app
+        app = create_app(db_path=db_path)
+        print(Colors.green(f"[+] Launching PhoneScope v{__version__} Intelligence Platform at http://{args.host}:{args.port}"))
+        uvicorn.run(app, host=args.host, port=args.port, log_level="info")
+        return 0
+
+    if getattr(args, "compare", None):
+        from phonescope_core.phone_intel import compare_phone_numbers
+        comparison = compare_phone_numbers(
+            args.compare,
+            default_region=args.region,
+            check_disposable=args.disposable or args.full,
+            use_apis=args.api,
+        )
+        if args.json_stdout:
+            print(json.dumps(comparison, indent=2, ensure_ascii=False))
+        else:
+            print(Colors.cyan(f"\nPhoneScope v{__version__} — Multi-Number Intelligence Comparison ({comparison['total_submitted']} numbers)"))
+            for rec in comparison["records"]:
+                fmts = rec.get("formats") or {}
+                meta = rec.get("metadata") or {}
+                risk = rec.get("risk") or {}
+                conf = rec.get("confidence") or {}
+                print(
+                    f"  • {fmts.get('e164', rec.get('input'))} | {meta.get('country_name', 'Unknown')} | "
+                    f"{meta.get('carrier_original', 'Unknown')} | {meta.get('line_type', 'Unknown')} | "
+                    f"Risk: {risk.get('score', 0)}/100 ({risk.get('level', 'N/A')}) | "
+                    f"Confidence: {int(conf.get('score', 0) * 100)}%"
+                )
+            shared = comparison.get("shared_attributes") or {}
+            print(Colors.dim(f"  Shared Countries: {shared.get('shared_countries', [])} | Shared Carriers: {shared.get('shared_carriers', [])}"))
         return 0
 
     if not args.number and not args.file and not args.extract:
@@ -1149,6 +1252,23 @@ def main() -> int:
     else:
         for res in results:
             print_result(res)
+
+    if getattr(args, "case_id", None) and targets:
+        from phonescope_core.phone_intel import investigate_phone_number
+        for t in targets:
+            investigate_phone_number(
+                raw_number=t,
+                default_region=args.region,
+                case_id=args.case_id,
+                check_disposable=do_disp,
+                include_dorks=do_dorks,
+                include_variants=do_variants,
+                use_apis=args.api,
+                actor="cli",
+                db_path=db_path,
+            )
+        if not args.json_stdout:
+            print(Colors.green(f"[+] Recorded {len(targets)} phone intelligence record(s) under case {args.case_id}"))
 
     if args.export and results:
         saved = export_reports(results, args.export, Path(args.out_dir))

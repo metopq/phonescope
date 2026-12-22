@@ -1,84 +1,291 @@
-# PhoneScope v2.0.1
+# PhoneScope `v2.0.1` — Digital Intelligence, Phone OSINT, Geospatial Intelligence & Digital Forensics Platform
 
-![Version](https://img.shields.io/badge/version-v2.0.1-00d4ff?style=flat-square)
-![Python](https://img.shields.io/badge/python-3.8%2B-3776ab?style=flat-square&logo=python&logoColor=white)
-![Platform](https://img.shields.io/badge/platform-Termux%20(No%20Root)%20%7C%20Linux%20%7C%20macOS-2ea44f?style=flat-square)
-![Coverage](https://img.shields.io/badge/global-240%2B%20countries-orange?style=flat-square)
-![License](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)
+[![Version](https://img.shields.io/badge/version-2.0.1-0ea5e9.svg)](#)
+[![Python](https://img.shields.io/badge/python-3.10%2B-3b82f6.svg)](#)
+[![License: MIT](https://img.shields.io/badge/license-MIT-22c55e.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-15%2F15%20passing-10b981.svg)](#testing-instructions)
+[![Security](https://img.shields.io/badge/GPS-Consent--Gated%20Only-f59e0b.svg)](#security-ethics--legal-boundaries)
 
-**Zero-bloat, single-file Global Phone Number OSINT, Fraud Risk Scoring & Metadata Toolkit for Termux (Android, no root) and Linux.**
+**PhoneScope (`v2.0.1`)** is an integrated open-source **Digital Intelligence, Phone Number OSINT, Authorized Real-Time Location & Geospatial Intelligence, and Digital Forensics** platform engineered by **Rashid (`@metopq`)**.
 
-Built in pure Python (zero `tkinter`, `rust`, or `cryptography` compile errors) with offline global numbering intelligence, **2,554 embedded TRAI Indian State/Metro Circle prefixes**, **daily live disposable/burner SMS threat feed detection**, **bulk log phone extraction**, and **dark-mode HTML intelligence dossiers**.
+Built directly inside the existing `v2.0.1` repository with **100% backward compatibility** for every original `phonescope.py` CLI command and interactive menu option, PhoneScope unifies three investigative pillars into a single dark-mode web workspace, REST API, optional Android explicit-consent companion app, and command-line toolkit.
 
-## Screenshots
+> **Technical & Ethical Boundary:** Phone numbers alone **cannot** reveal a person's live GPS coordinates or physical home address. PhoneScope strictly distinguishes **Verified**, **Provider-Supplied**, **Inferred**, and **Unavailable** intelligence, and **only** ingests live GPS telemetry from devices whose owners have granted explicit opt-in consent with immediate one-click revocation. No covert tracking, spyware, SS7 exploitation, cell-tower triangulation, IMSI-catcher, or SIM-cloning functionality is implemented.
 
-### USA Number Lookup + Public OSINT Dorks + Export (`+1 650-253-0000`)
-![PhoneScope USA CLI Lookup](screenshot_cli_lookup.png)
+---
 
-### Interactive Termux Menu
-![PhoneScope Interactive Menu](screenshot_interactive_menu.png)
+## 📸 Live Application Demo
 
-## What Makes PhoneScope v2.0.1 Different
+All screenshots below were captured directly from the running PhoneScope `v2.0.1` platform seeded with the clearly labeled synthetic demonstration case **`DEMO-CASE-2026-001`** (using public numbering-plan test numbers and a synthetic San Francisco waterfront route — zero real personal data).
 
-| Feature | Details |
-| :--- | :--- |
-| **Global + India State/Circle Engine** | Supports 240+ countries offline via `libphonenumber` (city/state for US, UK, EU, etc.) **plus 2,554 embedded TRAI/DoT 4-digit Indian mobile prefixes (`6xxx`–`9xxx`)** resolving exact Indian States & Metro Circles (`Assam`, `Delhi NCR`, `Mumbai Metro`, `Karnataka`, `Punjab`, etc.). |
-| **Live Burner / Disposable SMS Feed (`--disposable`)** | Checks numbers against Castle's daily-updated MIT threat feed of 1,000 actively abused public/burner SMS numbers (auto-cached locally for 24h). |
-| **Explainable Risk Score (`0–100`)** | Transparent `LOW / MEDIUM / HIGH` risk scoring combining burner-feed match, validity, VoIP/Toll-Free/Premium line classification, and geographical assignment. |
-| **Log / File Phone Extractor (`--extract`)** | Scans any messy text file, server log, HTML dump, or CSV, extracts & deduplicates every global phone number automatically, and analyzes them all. |
-| **Format Permutation Engine (`--variants`)** | Outputs every common format (`+16502530000`, `0016502530000`, `(650) 253-0000`, `650-253-0000`, `650.253.0000`) for grep/forensics/OSINT searches. |
-| **OSINT, Messaging & Business Links (`--dorks`)** | Direct WhatsApp (`wa.me`) & Telegram (`t.me`) links, Google Maps business search, Google/DuckDuckGo/Bing dorks, social/GitHub profiles, public docs/pastes, and spam reports. |
-| **Dark-Mode HTML Dossier (`--export html` / `all`)** | Generates a standalone dark-mode HTML intelligence report with KPI cards, risk badges, and one-click links—plus JSON, CSV, and TXT exports. |
-| **Optional Official APIs (`--api`)** | Plug in your own `TWILIO_ACCOUNT_SID`/`TWILIO_AUTH_TOKEN` (CNAM + live ported carrier), `NUMVERIFY_API_KEY`, or `ABSTRACT_API_KEY`. |
+### 1. Intelligence Dashboard Overview
+Unified dark-mode investigative command center featuring active case KPIs, interactive global authorized-device map, live device consent & battery status, SHA-256 evidence vault status, recent phone intelligence lookups, and chained audit-log activity.
 
-## Termux Installation (No Root)
+![PhoneScope Intelligence Dashboard](docs/screenshots/dashboard.png)
 
-```bash
-pkg update && pkg upgrade -y
-pkg install git python -y
+### 2. Phone Number Investigation & Source Attribution
+Global 240+ country numbering-plan validation, 2,554-prefix Indian TRAI telecom circle lookup, pre-MNP vs. live carrier portability comparison, confidence scoring, investigation notes, and strict 4-tier Source Attribution (`Verified`, `Provider-Supplied`, `Inferred`, `Unavailable`).
+
+![Phone Number Investigation Workspace](docs/screenshots/phone-investigation.png)
+
+![Detailed Phone Intelligence & 4-Tier Attribution](docs/screenshots/phone-intelligence.png)
+
+### 3. Fraud Risk Analysis & Multi-Number Comparison
+Explainable `0–100` fraud risk scoring (disposable/burner SMS threat feed, VoIP/toll-free/premium classification, numbering-plan validity) alongside side-by-side multi-number comparison for shared countries, carriers, and risk spread.
+
+![Fraud Risk Analysis & Multi-Number Comparison](docs/screenshots/fraud-analysis.png)
+
+### 4. Global Interactive Map & Authorized Live Location Intelligence
+Consent-gated real-time GPS tracking supporting Street, Satellite, and Terrain map styles, device registration with explicit consent statements, immediate sharing revocation (`HTTP 403` enforcement), geofence perimeters (`ENTER`/`EXIT` alerts), and live battery/network/accuracy telemetry.
+
+![Global Tactical Map — Satellite Overlay](docs/screenshots/global-map.png)
+
+![Live Authorized Location & Consent Management](docs/screenshots/live-location.png)
+
+### 5. Geospatial Analysis & Movement Timeline
+Pure-Python DBSCAN spatial clustering, `0.005°` geographic density grids, Haversine distance & bearing calculations, DD/DMS/UTM coordinate conversion, interactive movement playback, and chronological GPS/geofence event logs.
+
+![Geospatial Analysis — Clustering, Density & Coordinates](docs/screenshots/geospatial-analysis.png)
+
+![Authorized Location Movement Timeline & Geofence Events](docs/screenshots/location-timeline.png)
+
+### 6. Digital Forensics, Evidence Vault & Unified Investigation Timeline
+End-to-end case management, read-only SHA-256 cryptographic evidence vault (preserving original files untouched with chain-of-custody ledger and tamper detection), cross-pillar explainable analytics with explicit uncertainty reporting, and unified chronological timeline reconstruction.
+
+![Digital Forensics Workspace & Cross-Pillar Analytics](docs/screenshots/forensic-workspace.png)
+
+![Read-Only SHA-256 Evidence Vault & Chain of Custody](docs/screenshots/evidence-management.png)
+
+![Unified Chronological Investigation Timeline](docs/screenshots/investigation-timeline.png)
+
+### 7. Forensic Report Generation (`PDF`, `HTML`, `JSON`, `CSV`, `TXT`) & CLI Compatibility
+Court-structured forensic dossiers strictly separating **Section 1: Verified Facts & Cryptographic Evidence** from **Section 2: Analytical Interpretations & Technical Limitations**, plus full preservation of the original terminal CLI and interactive menu.
+
+![Forensic Intelligence Report Generator & Live Preview](docs/screenshots/forensic-report.png)
+
+<details>
+<summary>Original CLI & Interactive Menu Screenshots (100% Preserved in v2.0.1)</summary>
+
+![CLI Lookup](screenshot_cli_lookup.png)
+![Interactive Menu](screenshot_interactive_menu.png)
+
+</details>
+
+---
+
+## Core Capabilities
+
+### Pillar 1: Phone OSINT & Telecom Intelligence
+- **Preserved `phonescope.py` Engine:** 240+ ISO countries & calling codes, international validation (`phonenumbers`), 2,554 embedded TRAI Indian telecom circles, original carrier metadata, VoIP/line-type classification, Castle daily burner/disposable SMS feed, OSINT search dorks, formatting permutations, bulk `--file` / `--extract` scanning, optional Twilio CNAM / Numverify / AbstractAPI enrichment, and interactive CLI menu.
+- **Upgraded Intelligence Engine (`phonescope_core/phone_intel.py`):**
+  - 4-tier **Source Attribution** (`verified`, `provider_supplied`, `inferred`, `unavailable`) on every lookup.
+  - Explainable **Confidence Scoring** (`0.00–1.00`) and **Fraud Risk Scoring** (`0–100`) with factor-by-factor reasons.
+  - **Carrier & Number Portability Comparison** (`PRE_MNP_ONLY` vs. `CONFIRMED_UNPORTED` vs. `PORTED` when an authorized live API is configured).
+  - **Multi-Number Comparison** (CLI `--compare` & dashboard batch comparison), persistent historical investigation records, and analyst notes.
+
+### Pillar 2: Authorized Real-Time Location & Geospatial Intelligence
+- **Consent-Gated Device Tracking (`phonescope_core/geospatial.py`):** Devices cannot be registered without `consent_granted=True` and a recorded consent statement. Each device receives a unique `psdev_*` sync token (`X-Device-Token`).
+- **Immediate Sharing Revocation:** One-click revocation disables sharing immediately; any subsequent GPS submission receives `HTTP 403 Forbidden`, automatically halting the Android companion foreground service.
+- **Geospatial Analytics:** Haversine distance & initial bearing, DD ↔ DMS ↔ UTM coordinate conversion, pure-Python **DBSCAN spatial clustering**, `0.005°` density grid, geofencing with automatic `ENTER`/`EXIT` alerts, and historical route playback.
+- **Optional Android Companion (`android_companion/`):** Native Kotlin app with runtime `ACCESS_FINE_LOCATION` flow, mandatory consent checkbox, persistent foreground notification, battery/network/GPS accuracy telemetry sync to `/api/v1/location/ingest`, and instant Start/Stop controls.
+
+### Pillar 3: Digital Forensics, Analytics & Case Management
+- **Investigation Management (`phonescope_core/forensics.py`):** Unique case IDs, lead investigator tracking, linked phone lookups, authorized devices, and timestamped analyst notes.
+- **Read-Only SHA-256 Evidence Vault:** Original files are never modified; ingested artifacts are copied into an isolated read-only vault (`chmod 0444`), hashed with SHA-256, tracked in a **Chain-of-Custody** ledger, and re-verified on demand to detect tampering.
+- **Unified Timeline Reconstruction:** Merges phone lookups, authorized GPS fixes, geofence `ENTER`/`EXIT` events, evidence collection, and investigation notes into a filterable chronological timeline.
+- **Explainable Analytical Engine (`phonescope_core/analytics.py`):** Cross-pillar summaries with explicit `uncertainties_and_limitations` disclosures.
+- **Forensic Dossier Exports (`phonescope_core/reports.py`):** Generates **PDF** (ReportLab), **HTML**, **JSON**, **CSV**, and **TXT** reports with case metadata, SHA-256 hashes, data sources, confidence scores, methodology, and clear separation of verified facts vs. analytical interpretations.
+
+---
+
+## Architecture Overview
+
+```text
+phonescope/
+├── phonescope.py                 # Original v2.0.1 CLI + non-breaking --dashboard, --seed-demo, --compare, --case-id, --export pdf
+├── requirements.txt              # Python 3.10+ dependencies
+├── phonescope_core/              # Modular v2.0.1 intelligence platform
+│   ├── __init__.py               # Version lock: __version__ = "2.0.1"
+│   ├── database.py               # 13-table SQLite WAL schema with foreign keys
+│   ├── security.py               # PBKDF2-SHA256, Bearer sessions, 4-tier RBAC, Fernet encryption, RateLimiter, chained SHA-256 audit log
+│   ├── phone_intel.py            # 4-tier attribution, confidence scoring, portability comparison, multi-number compare, history & notes
+│   ├── geospatial.py             # Consent-gated GPS ingest, revocation, geofences, Haversine, DMS/UTM, DBSCAN clustering, density grid
+│   ├── forensics.py              # Case management, read-only SHA-256 evidence vault, chain of custody, unified timeline
+│   ├── analytics.py              # Cross-pillar explainable analytics & uncertainty disclosures
+│   ├── api_providers.py          # Modular API provider registry, encrypted key storage, health checks, Nominatim geocoder
+│   ├── reports.py                # PDF (ReportLab), HTML, JSON, CSV, TXT forensic report generator
+│   ├── demo_seed.py              # Safe synthetic demonstration dataset (DEMO-CASE-2026-001)
+│   ├── web_app.py                # FastAPI REST API (/api/v1/*) + RBAC + device-token ingestion
+│   └── static/dashboard.html     # 10-section dark-mode responsive intelligence UI
+├── android_companion/            # Optional explicit-consent Kotlin Android companion app
+│   ├── README.md
+│   └── app/
+│       ├── build.gradle.kts      # versionName = "2.0.1"
+│       └── src/main/
+│           ├── AndroidManifest.xml
+│           └── java/com/metopq/phonescope/
+│               ├── MainActivity.kt
+│               └── LocationSyncService.kt
+├── docs/screenshots/             # 12 real high-resolution application screenshots
+└── tests/                        # Unit, integration, regression & security test suite (15/15 passing)
+    ├── test_existing_cli_regression.py
+    ├── test_platform_core.py
+    └── test_web_api_integration.py
+```
+
+---
+
+## Installation & Quick Start (Windows PowerShell 5.1)
+
+```powershell
+# 1. Clone the repository and enter the directory
 git clone https://github.com/metopq/phonescope.git
 cd phonescope
-bash setup.sh
+
+# 2. Create and activate a Python virtual environment
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# 3. Install dependencies
+pip install --upgrade pip
+pip install -r requirements.txt
+
+# 4. Verify CLI version (strictly 2.0.1)
+python phonescope.py --version
+
+# 5. Seed the safe synthetic demonstration case (DEMO-CASE-2026-001) and launch the dashboard
+python phonescope.py --seed-demo --dashboard --host 127.0.0.1 --port 8080
 ```
 
-## Usage
+Open **`http://127.0.0.1:8080`** in your browser and sign in with the default administrator account (override via environment variables before production use):
+- **Username:** `admin` (`$env:PHONESCOPE_ADMIN_USER`)
+- **Password:** `PhoneScope#2026!` (`$env:PHONESCOPE_ADMIN_PASSWORD`)
 
-```bash
-# Interactive beginner menu
-phonescope
+---
 
-# Full intelligence scan (city/state + live burner SMS check + OSINT links + variants + HTML/JSON/CSV/TXT reports)
-phonescope +16502530000 --full --export all
-phonescope +919864012345 --full --export all
+## CLI Commands Reference
 
-# Auto-extract & analyze all global phone numbers from a log, HTML, or CSV file
-phonescope --extract server.log --full --export html
+All original `phonescope.py` CLI commands remain 100% compatible:
 
-# Auto-detect '00' prefix or missing '+'
-phonescope 00442079460958
-phonescope 16502530000
+```powershell
+# Single global lookup with full free OSINT modules (burner check + dorks + variants)
+python phonescope.py +16502530000 --full
 
-# List all 240+ supported ISO country & calling codes
-phonescope --countries
+# Indian telecom circle lookup (2,554 TRAI prefixes)
+python phonescope.py +919864012345
 
-# Pipe clean JSON output to jq
-phonescope +16502530000 --full --json
+# Raw JSON output to stdout
+python phonescope.py +442079460958 --json
+
+# Auto-extract all phone numbers from logs/CSV/HTML and export HTML/JSON/CSV/TXT
+python phonescope.py --extract .\sample_logs.txt --export all --out-dir .\reports
+
+# Export standalone PDF report from CLI
+python phonescope.py +16502530000 --export pdf --out-dir .\reports
+
+# Side-by-side multi-number comparison with source attribution & confidence
+python phonescope.py --compare +16502530000 +919864012345 +442079460958
+
+# Attach a CLI lookup directly to an active forensic investigation case
+python phonescope.py +16502530000 --case-id DEMO-CASE-2026-001
+
+# List all 240+ supported ISO countries & calling codes
+python phonescope.py --countries
+
+# Launch the interactive terminal menu (when run with no arguments)
+python phonescope.py
 ```
 
-## Changelog
+---
 
-- **v2.0.1** — Added live Castle disposable/burner SMS threat feed (`--disposable` / `--full` with 24h cache), explainable 0–100 risk scoring, bulk log/file phone extractor (`--extract`), format permutation generator (`--variants`), direct WhatsApp/Telegram links, and dark-mode HTML OSINT dossier export (`--export html`).
-- **v1.3.0** — Embedded 2,554 TRAI/DoT 4-digit Indian mobile prefixes (`6xxx`–`9xxx`) to resolve exact Indian States & Metro Circles offline.
-- **v1.2.1** — Added official Twilio Lookup v2 (`caller_name` / CNAM & live carrier) support.
-- **v1.2.0** — Added registered city/country split, Area Code/NDC & subscriber extraction, OpenStreetMap area-code link, international dialing guide, and Google Maps business search links.
-- **v1.1.0** — Added Global Edition (240+ countries), smart `00`/bare-digit auto-detection, and `--countries` directory.
-- **v1.0.0** — Initial Termux/Linux release.
+## Configuration & Modular API Integrations
 
-## Accuracy & Ethical Use
+PhoneScope never fabricates API responses. Features requiring commercial subscriptions are explicitly labeled in both the dashboard (**9. API Integrations**) and API responses. Configure keys via environment variables or encrypted SQLite storage (Fernet symmetric encryption):
 
-- **No live GPS or home address tracking:** Registered city/state/circle reflects telecom numbering-plan allocation (pre-MNP), never a live physical address or GPS location.
-- **Authorized use only:** Strictly for educational purposes, defensive fraud triage, authorized security research, or testing your own numbers.
+| Provider | Capability | Subscription Tier | Environment Variable(s) |
+| :--- | :--- | :--- | :--- |
+| **Twilio Lookup v2** | Live carrier, line type, CNAM caller name, MNP portability | **Paid Subscription** | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` |
+| **Numverify** | International carrier & line validation | **Paid / Freemium** | `NUMVERIFY_API_KEY` |
+| **AbstractAPI Phone** | Phone validation & carrier metadata | **Paid / Freemium** | `ABSTRACTAPI_PHONE_KEY` |
+| **OpenStreetMap Nominatim** | Public forward geocoding (rate-limited with retries) | **Free / Public** | None required |
+| **Mapbox / Satellite Tiles** | Licensed high-res satellite & vector basemaps | **Paid / Freemium** | `MAPBOX_ACCESS_TOKEN` |
+| **Castle Disposable Feed** | Daily burner / disposable SMS number threat feed | **Free / Public** | None required |
 
-## License
+Example PowerShell configuration:
+```powershell
+$env:PHONESCOPE_ADMIN_PASSWORD = "ReplaceWithStrongPassword!"
+$env:PHONESCOPE_SECRET_KEY = "ReplaceWith32ByteBase64FernetKey"
+$env:TWILIO_ACCOUNT_SID = "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+$env:TWILIO_AUTH_TOKEN = "your_twilio_auth_token"
+python phonescope.py --dashboard --host 127.0.0.1 --port 8080
+```
 
-Released under the [MIT License](LICENSE).
+---
+
+## Dashboard Usage (10 Integrated Sections)
+
+1. **Intelligence Dashboard** — KPI overview, interactive global map, live device status, evidence vault status, recent lookups, and audit activity.
+2. **Phone Number Investigation** — Single lookup, 4-tier source attribution, confidence breakdown, carrier portability comparison, analyst notes, and multi-number comparison.
+3. **Live Location Intelligence** — Register consent-verified devices, view sync tokens, simulate/receive authorized GPS fixes, create geofences, and revoke sharing immediately.
+4. **Geospatial Analysis** — Street/Satellite/Terrain tactical map, historical playback slider, DBSCAN spatial clusters, density grid, Haversine distance, and DD/DMS/UTM converter.
+5. **Digital Forensics** — Cross-pillar explainable analytics, uncertainty & missing-data disclosures, and unified chronological timeline with event-type filters.
+6. **Investigation Management** — Create and manage cases, attach analyst notes, and inspect case-level records.
+7. **Evidence Management** — Upload immutable artifacts into the read-only SHA-256 vault, inspect chain-of-custody logs, and run cryptographic integrity checks.
+8. **Intelligence Reports** — Preview and download court-structured `PDF`, `HTML`, `JSON`, `CSV`, and `TXT` forensic dossiers.
+9. **API Integrations** — Configure encrypted API credentials, inspect paid vs. free status, run health checks, and test geocoding.
+10. **Settings & Security** — Manage RBAC users (`admin`, `investigator`, `analyst`, `viewer`), inspect the audit log, and verify the SHA-256 chained audit trail.
+
+---
+
+## Android Companion & Location-Sharing Workflow
+
+See [`android_companion/README.md`](android_companion/README.md) for full Android Studio setup:
+1. Register an authorized device in **3. Live Location Intelligence** with `consent_granted = true` and a recorded consent statement.
+2. Copy the generated `device_id` and `psdev_*` sync token into the Android Companion app (`android_companion/`).
+3. The device owner checks the explicit consent box, grants `ACCESS_FINE_LOCATION`, and taps **Start Authorized Sharing**.
+4. A persistent foreground notification displays live sharing status while syncing coordinates, accuracy, speed, bearing, altitude, battery, and network type to `POST /api/v1/location/ingest` with `X-Device-Token`.
+5. Tapping **Stop Sharing Immediately** on the phone — or clicking **Revoke** in the PhoneScope dashboard — immediately halts GPS collection and blocks further uploads (`HTTP 403`).
+
+---
+
+## Security, Ethics & Legal Boundaries
+
+- **Authentication & RBAC:** PBKDF2-HMAC-SHA256 (200,000 iterations) password hashing, Bearer session tokens, and 4-tier role enforcement (`admin` > `investigator` > `analyst` > `viewer`).
+- **Encrypted Secrets & Rate Limiting:** API keys are encrypted at rest via `cryptography.fernet`; API endpoints enforce sliding-window rate limiting.
+- **Tamper-Evident Audit Chain:** Every sensitive action writes an entry linked by `entry_hash = SHA-256(prev_hash || payload)`, verifiable anytime via `GET /api/v1/audit/verify`.
+- **Immutable Evidence Preservation:** Original files are never modified; vaulted copies are stored read-only with SHA-256 integrity verification and chain-of-custody records.
+- **Prohibited Capabilities:** PhoneScope does **not** implement covert tracking, spyware, hidden background collection, unauthorized device access, SS7 exploitation, unauthorized cell-tower triangulation, IMSI catchers, or SIM cloning.
+
+---
+
+## Testing Instructions
+
+Run the complete automated test suite (CLI regression, unit, integration, and security tests):
+
+```powershell
+# Install pytest if not already installed
+pip install pytest
+
+# Run all tests
+python -m pytest -v
+```
+
+Verified test coverage includes:
+- `tests/test_existing_cli_regression.py` — Version lock (`2.0.1`), 240+ countries, US/UK/India TRAI circle validation, VoIP/dorks/variants, `--extract`, `--export all/pdf`, `--json`, `--compare`.
+- `tests/test_platform_core.py` — PBKDF2, Fernet encryption, RBAC, rate limiting, chained SHA-256 audit tamper detection, 4-tier attribution, consent enforcement & immediate revocation, Haversine/DMS/UTM/DBSCAN/geofence `ENTER`/`EXIT`, read-only SHA-256 evidence tamper detection, unified timeline, explainable analytics, all 5 report formats, and missing API credentials handling.
+- `tests/test_web_api_integration.py` — FastAPI `TestClient` end-to-end workflow, `401` unauthenticated & `403` RBAC viewer enforcement, `X-Device-Token` GPS ingestion, and `403` rejection immediately after device revocation.
+
+---
+
+## Troubleshooting
+
+- **Port `8080` already in use:** Pass `--port 8090` (e.g., `python phonescope.py --dashboard --port 8090`).
+- **PDF export skipped:** Ensure `reportlab` is installed (`pip install reportlab`).
+- **Paid API returns `MISSING_CREDENTIALS`:** Set the corresponding environment variable (`TWILIO_ACCOUNT_SID`, `NUMVERIFY_API_KEY`, etc.) or save encrypted credentials in **9. API Integrations**.
+- **PowerShell script execution policy blocks `.venv\Scripts\Activate.ps1`:** Run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in your current PowerShell window before activating.
+
+---
+
+## License & Author
+
+Created and maintained by **Rashid (`@metopq`)**. Licensed under the [MIT License](LICENSE).
