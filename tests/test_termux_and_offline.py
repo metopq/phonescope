@@ -1,8 +1,9 @@
-"""Tests for Android Termux compatibility, offline mode, stdlib lite server, Termux:API, and data retention."""
+﻿"""Tests for Android Termux compatibility, offline mode, stdlib lite server, Termux:API, and data retention."""
 
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -21,9 +22,11 @@ from phonescope_core.termux_location import get_termux_self_location
 
 
 def test_setup_sh_syntax_and_termux_branch():
-    proc = subprocess.run(["bash", "-n", "setup.sh"], capture_output=True, text=True)
-    assert proc.returncode == 0
+    if sys.platform != "win32" and shutil.which("bash"):
+        proc = subprocess.run(["bash", "-n", "setup.sh"], capture_output=True, text=True)
+        assert proc.returncode == 0
     src = Path("setup.sh").read_text(encoding="utf-8")
+    assert src.startswith("#!/usr/bin/env bash")
     assert "requirements-termux.txt" in src
     assert "${PREFIX}/bin" in src
 
@@ -64,14 +67,12 @@ def test_stdlib_hmac_encryption_fallback_without_cryptography():
 
 
 def test_termux_api_location_missing_denied_and_valid():
-    # 1. Missing binary
     with patch("shutil.which", return_value=None):
         res = get_termux_self_location()
         assert res["available"] is False
         assert res["status"] == "TERMUX_API_NOT_INSTALLED"
         assert res["is_self_device"] is True
 
-    # 2. Permission denied / empty stdout
     fake_denied = subprocess.CompletedProcess(args=[], returncode=1, stdout="", stderr="Permission denied")
     with patch("shutil.which", return_value="/data/data/com.termux/files/usr/bin/termux-location"), \
          patch("subprocess.run", return_value=fake_denied):
@@ -79,7 +80,6 @@ def test_termux_api_location_missing_denied_and_valid():
         assert res["available"] is False
         assert res["status"] == "LOCATION_UNAVAILABLE_OR_DENIED"
 
-    # 3. Valid Termux:API GPS fix
     sample_json = json.dumps({
         "latitude": 26.1445,
         "longitude": 91.7362,
