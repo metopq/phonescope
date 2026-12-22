@@ -1,0 +1,136 @@
+name: 'PhoneScope OSINT & Forensics Audit'
+author: 'Rashid (@metopq)'
+description: 'Audit phone numbers in logs or repos with 240+ country OSINT, burner SMS detection, risk scoring & reports.'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  number:
+    description: 'Single international phone number to investigate (e.g. +16502530000)'
+    required: false
+    default: ''
+  extract-path:
+    description: 'Path to a text, log, CSV, or HTML file to auto-extract and audit phone numbers from'
+    required: false
+    default: ''
+  region:
+    description: 'Optional default ISO-2 region code for local numbers without + (e.g. US, IN, GB)'
+    required: false
+    default: ''
+  full:
+    description: 'Enable full free OSINT modules (--disposable + --dorks + --variants)'
+    required: false
+    default: 'false'
+  disposable:
+    description: 'Check numbers against Castle daily disposable/burner SMS threat feed'
+    required: false
+    default: 'false'
+  export-format:
+    description: 'Report export format: html, json, csv, txt, pdf, or all'
+    required: false
+    default: 'json'
+  out-dir:
+    description: 'Directory to write exported PhoneScope reports'
+    required: false
+    default: 'phonescope-reports'
+  fail-on-high-risk:
+    description: 'Fail the workflow step if any audited number is classified as HIGH risk'
+    required: false
+    default: 'false'
+
+outputs:
+  report-dir:
+    description: 'Directory containing exported PhoneScope intelligence reports'
+    value: ${{ steps.run-phonescope.outputs.report_dir }}
+  high-risk-count:
+    description: 'Number of phone numbers flagged as HIGH risk'
+    value: ${{ steps.run-phonescope.outputs.high_risk_count }}
+  json-summary:
+    description: 'Path to the JSON summary output file'
+    value: ${{ steps.run-phonescope.outputs.json_summary }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Install PhoneScope dependencies
+      shell: bash
+      run: |
+        python -m pip install --upgrade pip --quiet
+        python -m pip install -r "${{ github.action_path }}/requirements.txt" --quiet
+
+    - name: Run PhoneScope v2.0.1 Audit
+      id: run-phonescope
+      shell: bash
+      env:
+        INPUT_NUMBER: ${{ inputs.number }}
+        INPUT_EXTRACT_PATH: ${{ inputs.extract-path }}
+        INPUT_REGION: ${{ inputs.region }}
+        INPUT_FULL: ${{ inputs.full }}
+        INPUT_DISPOSABLE: ${{ inputs.disposable }}
+        INPUT_EXPORT_FORMAT: ${{ inputs.export-format }}
+        INPUT_OUT_DIR: ${{ inputs.out-dir }}
+        INPUT_FAIL_HIGH: ${{ inputs.fail-on-high-risk }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        python - << 'PY'
+        import json, os, subprocess, sys
+        from pathlib import Path
+
+        action_script = Path(os.environ["ACTION_PATH"]) / "phonescope.py"
+        number = os.environ.get("INPUT_NUMBER", "").strip()
+        extract_path = os.environ.get("INPUT_EXTRACT_PATH", "").strip()
+        region = os.environ.get("INPUT_REGION", "").strip()
+        full = os.environ.get("INPUT_FULL", "false").lower() == "true"
+        disposable = os.environ.get("INPUT_DISPOSABLE", "false").lower() == "true"
+        export_fmt = os.environ.get("INPUT_EXPORT_FORMAT", "json").strip() or "json"
+        out_dir = Path(os.environ.get("INPUT_OUT_DIR", "phonescope-reports").strip() or "phonescope-reports")
+        fail_high = os.environ.get("INPUT_FAIL_HIGH", "false").lower() == "true"
+
+        if not number and not extract_path:
+            print("::error::Provide either 'number' or 'extract-path' input to PhoneScope Action.")
+            sys.exit(1)
+
+        out_dir.mkdir(parents=True, exist_ok=True)
+        cmd = [sys.executable, str(action_script)]
+        if extract_path:
+            cmd.extend(["--extract", extract_path])
+        else:
+            cmd.append(number)
+        if region:
+            cmd.extend(["--region", region])
+        if full:
+            cmd.append("--full")
+        elif disposable:
+            cmd.append("--disposable")
+        cmd.extend(["--export", export_fmt, "--out-dir", str(out_dir), "--json"])
+
+        proc = subprocess.run(cmd, capture_output=True, text=True)
+        if proc.returncode != 0:
+            print(proc.stderr, file=sys.stderr)
+            sys.exit(proc.returncode)
+
+        raw = json.loads(proc.stdout)
+        records = raw if isinstance(raw, list) else ([raw] if raw else [])
+        high_risk = [r for r in records if (r.get("risk") or {}).get("level") == "HIGH"]
+
+        summary_path = out_dir / "phonescope_action_summary.json"
+        summary_path.write_text(json.dumps(records, indent=2, ensure_ascii=False), encoding="utf-8")
+
+        gh_out = os.environ.get("GITHUB_OUTPUT")
+        if gh_out:
+            with open(gh_out, "a", encoding="utf-8") as fh:
+                fh.write(f"report_dir={out_dir}\n")
+                fh.write(f"high_risk_count={len(high_risk)}\n")
+                fh.write(f"json_summary={summary_path}\n")
+
+        print(f"PhoneScope v2.0.1 audited {len(records)} number(s); HIGH risk: {len(high_risk)}")
+        if fail_high and high_risk:
+            print(f"::error::PhoneScope detected {len(high_risk)} HIGH-risk phone number(s).")
+            sys.exit(1)
+        PY

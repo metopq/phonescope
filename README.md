@@ -286,6 +286,31 @@ Verified test coverage includes:
 
 ---
 
+## GitHub Action & Marketplace Usage
+
+Run **PhoneScope OSINT & Forensics Audit** directly in your CI/CD pipelines to audit phone numbers in logs, CSV exports, or pull requests:
+
+```yaml
+name: PhoneScope OSINT Audit
+on: [push, pull_request]
+
+jobs:
+  phonescope:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run PhoneScope Audit
+        uses: metopq/phonescope@v2.0.1
+        with:
+          extract-path: './sample_logs.txt'
+          full: 'true'
+          export-format: 'all'
+          out-dir: 'phonescope-reports'
+          fail-on-high-risk: 'false'
+```
+
+---
+
 ## License & Author
 
 Created and maintained by **Rashid (`@metopq`)**. Licensed under the [MIT License](LICENSE).
