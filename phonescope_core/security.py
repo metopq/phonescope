@@ -120,17 +120,50 @@ def decrypt_secret(ciphertext: str) -> str:
 def ensure_default_admin(db_path: Optional[Path] = None) -> Dict[str, Any]:
     init_db(db_path)
     default_user = os.environ.get("PHONESCOPE_ADMIN_USER", "admin").strip() or "admin"
-    default_pass = os.environ.get("PHONESCOPE_ADMIN_PASSWORD", "PhoneScope#2026!").strip()
+    env_pass = os.environ.get("PHONESCOPE_ADMIN_PASSWORD", "").strip()
     with db_session(db_path) as conn:
         row = conn.execute("SELECT user_id, username, role FROM users WHERE username = ?", (default_user,)).fetchone()
         if row:
             return {"user_id": row["user_id"], "username": row["username"], "role": row["role"], "created": False}
+        generated_pass: Optional[str] = None
+        if env_pass:
+            bootstrap_pass = env_pass
+        else:
+            generated_pass = secrets.token_urlsafe(15)
+            bootstrap_pass = generated_pass
         now = utc_now_iso()
         cur = conn.execute(
             "INSERT INTO users (username, role, password_hash, active, created_at) VALUES (?, 'admin', ?, 1, ?)",
-            (default_user, hash_password(default_pass), now),
+            (default_user, hash_password(bootstrap_pass), now),
         )
-        return {"user_id": cur.lastrowid, "username": default_user, "role": "admin", "created": True}
+        result: Dict[str, Any] = {
+            "user_id": cur.lastrowid,
+            "username": default_user,
+            "role": "admin",
+            "created": True,
+        }
+        if generated_pass is not None:
+            result["bootstrap_password"] = generated_pass
+            import sys
+            print(
+                f"[!] Initial admin account created: username='{default_user}' | "
+                f"one-time password='{generated_pass}'\n"
+                f"    Set PHONESCOPE_ADMIN_PASSWORD before startup or change it in Settings.",
+                file=sys.stderr,
+            )
+        return result
+
+
+def set_user_password(username: str, new_password: str, db_path: Optional[Path] = None) -> bool:
+    """Update a user's password hash and revoke existing active sessions."""
+    pw_hash = hash_password(new_password)
+    with db_session(db_path) as conn:
+        row = conn.execute("SELECT user_id FROM users WHERE username = ?", (username.strip(),)).fetchone()
+        if not row:
+            return False
+        conn.execute("UPDATE users SET password_hash = ? WHERE user_id = ?", (pw_hash, row["user_id"]))
+        conn.execute("UPDATE sessions SET revoked = 1 WHERE user_id = ?", (row["user_id"],))
+        return True
 
 
 def create_user(username: str, password: str, role: str = "investigator", db_path: Optional[Path] = None) -> Dict[str, Any]:

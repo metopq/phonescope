@@ -15,7 +15,8 @@ from phonescope_core.web_app import create_app
 
 
 @pytest.fixture()
-def client_and_db():
+def client_and_db(monkeypatch):
+    monkeypatch.setenv("PHONESCOPE_ADMIN_PASSWORD", "TestWebAdmin#99!")
     with tempfile.TemporaryDirectory() as tmp:
         db_path = Path(tmp) / "integration.db"
         app = create_app(db_path=db_path)
@@ -61,7 +62,7 @@ def test_health_dashboard_and_auth_enforcement(client_and_db):
 
 def test_full_end_to_end_investigative_workflow(client_and_db):
     client, _ = client_and_db
-    hdrs = _login(client, "admin", "PhoneScope#2026!")
+    hdrs = _login(client, "admin", "TestWebAdmin#99!")
 
     # 1. Dashboard summary
     summary = client.get("/api/v1/dashboard/summary", headers=hdrs)

@@ -3,7 +3,7 @@
 [![Version](https://img.shields.io/badge/version-2.0.1-0ea5e9.svg)](#)
 [![Python](https://img.shields.io/badge/python-3.10%2B-3b82f6.svg)](#)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-20%2F20%20passing-10b981.svg)](#testing-instructions)
+[![Tests](https://img.shields.io/badge/tests-27%2F27%20passing-10b981.svg)](#testing-instructions)
 [![Security](https://img.shields.io/badge/GPS-Consent--Gated%20Only-f59e0b.svg)](#security-ethics--legal-boundaries)
 
 **PhoneScope (`v2.0.1`)** is an integrated open-source **Digital Intelligence, Phone Number OSINT, Authorized Real-Time Location & Geospatial Intelligence, and Digital Forensics** platform engineered by **Rashid (`@metopq`)**.
@@ -160,9 +160,9 @@ python phonescope.py --version
 python phonescope.py --seed-demo --dashboard --host 127.0.0.1 --port 8080
 ```
 
-Open **`http://127.0.0.1:8080`** in your browser and sign in with the default administrator account (override via environment variables before production use):
-- **Username:** `admin` (`$env:PHONESCOPE_ADMIN_USER`)
-- **Password:** `PhoneScope#2026!` (`$env:PHONESCOPE_ADMIN_PASSWORD`)
+Open **`http://127.0.0.1:8080`** in your browser. On first startup, PhoneScope creates the administrator account (`$env:PHONESCOPE_ADMIN_USER`, default `admin`):
+- Set `$env:PHONESCOPE_ADMIN_PASSWORD` before launching to configure your administrator password, **or**
+- Leave it unset to have PhoneScope generate a unique one-time bootstrap password printed to the terminal at first launch (no hardcoded default password is ever active).
 
 ---
 
@@ -197,15 +197,34 @@ cd phonescope
 bash setup.sh
 ```
 
-### 2. Termux CLI Verification Commands
+### 2. Termux CLI & 15-Module Interactive Menu Verification
 ```bash
-phonescope
+phonescope                  # Launches the 15-module interactive terminal interface
+phonescope --diagnostics    # Runs full PASS/FAIL system, Termux, DB & module diagnostics
 phonescope --help
 phonescope --countries
 phonescope +919864012345 --full --export all
 phonescope --extract test.log --full --export html
 phonescope +16502530000 --full --json
 ```
+
+### Feature Compatibility Matrix (Windows vs. Android Termux)
+
+| Feature | Windows | Android Termux (No Root) |
+| :--- | :--- | :--- |
+| **Phone Intelligence (240+ countries)** | Full | Full practical support |
+| **Indian Telecom (2,554 TRAI circles)** | Full | Full practical support |
+| **Bulk & Log Extraction Analysis** | Full | Supported |
+| **OSINT Search Dorks & Variants** | Full | Supported |
+| **Fraud Risk & Confidence Scoring** | Full | Supported |
+| **Investigation Cases & Notes** | Full | Supported (SQLite WAL) |
+| **Geospatial Analysis (DBSCAN / Haversine / DMS / UTM)** | Full | Supported (pure-Python) |
+| **Digital Forensics & SHA-256 Vault** | Full | Supported (pure-Python) |
+| **Reports (`HTML`, `JSON`, `CSV`, `TXT`)** | Full | Supported |
+| **Reports (`PDF`)** | Full (`reportlab`) | Optional (`reportlab` if installed; clean HTML fallback otherwise) |
+| **Web Dashboard** | Full (`FastAPI` + `Uvicorn`) | Lightweight mobile-responsive `lite_server.py` (`127.0.0.1`) |
+| **Location Sharing** | Authorized devices | `Termux:API` (`termux-location`) where installed & consented |
+| **Android Companion App** | Not applicable | Optional Kotlin app (`android_companion/`) |
 
 ### 3. Termux Local Dashboard (Mobile-Responsive, Pure Stdlib)
 Binds strictly to `127.0.0.1` by default so it is never exposed publicly on your network:
@@ -284,7 +303,7 @@ PhoneScope never fabricates API responses. Features requiring commercial subscri
 | :--- | :--- | :--- | :--- |
 | **Twilio Lookup v2** | Live carrier, line type, CNAM caller name, MNP portability | **Paid Subscription** | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` |
 | **Numverify** | International carrier & line validation | **Paid / Freemium** | `NUMVERIFY_API_KEY` |
-| **AbstractAPI Phone** | Phone validation & carrier metadata | **Paid / Freemium** | `ABSTRACTAPI_PHONE_KEY` |
+| **AbstractAPI Phone** | Phone validation & carrier metadata | **Paid / Freemium** | `ABSTRACT_API_KEY` (or `ABSTRACTAPI_PHONE_KEY`) |
 | **OpenStreetMap Nominatim** | Public forward geocoding (rate-limited with retries) | **Free / Public** | None required |
 | **Mapbox / Satellite Tiles** | Licensed high-res satellite & vector basemaps | **Paid / Freemium** | `MAPBOX_ACCESS_TOKEN` |
 | **Castle Disposable Feed** | Daily burner / disposable SMS number threat feed | **Free / Public** | None required |
@@ -352,6 +371,8 @@ Verified test coverage includes:
 - `tests/test_existing_cli_regression.py` — Version lock (`2.0.1`), 240+ countries, US/UK/India TRAI circle validation, VoIP/dorks/variants, `--extract`, `--export all/pdf`, `--json`, `--compare`.
 - `tests/test_platform_core.py` — PBKDF2, Fernet encryption, RBAC, rate limiting, chained SHA-256 audit tamper detection, 4-tier attribution, consent enforcement & immediate revocation, Haversine/DMS/UTM/DBSCAN/geofence `ENTER`/`EXIT`, read-only SHA-256 evidence tamper detection, unified timeline, explainable analytics, all 5 report formats, and missing API credentials handling.
 - `tests/test_web_api_integration.py` — FastAPI `TestClient` end-to-end workflow, `401` unauthenticated & `403` RBAC viewer enforcement, `X-Device-Token` GPS ingestion, and `403` rejection immediately after device revocation.
+- `tests/test_termux_and_offline.py` — `setup.sh` validation, `--offline` CLI mode, stdlib HMAC fallback without `cryptography`, `Termux:API` location handling, and stdlib `lite_server.py` + retention purge.
+- `tests/test_v201_comprehensive.py` — Bootstrap admin password security (no hardcoded default), `--diagnostics` & Termux environment simulation, `--case-id` CLI attachment, `lite_server.py` full endpoints, and 15-option interactive menu flow.
 
 ---
 

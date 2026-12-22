@@ -38,7 +38,7 @@ PROVIDER_CATALOG: Dict[str, Dict[str, Any]] = {
         "display_name": "AbstractAPI Phone Validation",
         "category": "phone_intelligence",
         "requires_paid_subscription": True,
-        "env_vars": ["ABSTRACT_API_KEY"],
+        "env_vars": ["ABSTRACT_API_KEY", "ABSTRACTAPI_PHONE_KEY"],
         "docs_url": "https://docs.abstractapi.com/phone-validation",
         "capabilities": ["carrier_lookup", "line_type", "validation"],
         "default_rpm": 30,
@@ -151,7 +151,10 @@ def list_providers_status(db_path: Optional[Path] = None) -> List[Dict[str, Any]
     out: List[Dict[str, Any]] = []
     for name, spec in PROVIDER_CATALOG.items():
         creds = get_provider_credentials(name, db_path=db_path)
-        env_configured = bool(spec["env_vars"]) and all(bool(os.environ.get(v, "").strip()) for v in spec["env_vars"])
+        if name == "abstractapi":
+            env_configured = any(bool(os.environ.get(v, "").strip()) for v in spec["env_vars"])
+        else:
+            env_configured = bool(spec["env_vars"]) and all(bool(os.environ.get(v, "").strip()) for v in spec["env_vars"])
         db_row = saved.get(name)
         configured = (not spec["env_vars"]) or bool(creds)
         status = (

@@ -36,6 +36,9 @@ fi
 chmod +x "${SCRIPT_DIR}/phonescope.py"
 ln -sf "${SCRIPT_DIR}/phonescope.py" "${BIN_DIR}/phonescope"
 
+echo "[*] Verifying installation..."
+python3 "${SCRIPT_DIR}/phonescope.py" --version
+
 echo ""
 echo "[+] PhoneScope v2.0.1 installed successfully!"
 if [ "${ENV_TYPE}" = "linux" ] && [[ ":${PATH}:" != *":${BIN_DIR}:"* ]]; then
@@ -43,6 +46,7 @@ if [ "${ENV_TYPE}" = "linux" ] && [[ ":${PATH}:" != *":${BIN_DIR}:"* ]]; then
     echo "    export PATH=\"\$HOME/.local/bin:\$PATH\""
 fi
 echo "[+] Interactive menu : phonescope"
+echo "[+] System diagnostics: phonescope --diagnostics"
 echo "[+] Direct CLI scan  : phonescope +919864012345 --full --export all"
 echo "[+] Offline CLI scan : phonescope +16502530000 --offline --json"
 echo "[+] Local Dashboard  : phonescope --seed-demo --dashboard --host 127.0.0.1 --port 8080"

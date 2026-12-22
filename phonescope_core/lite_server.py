@@ -234,17 +234,23 @@ def create_lite_server(
             if path == "/api/v1/geospatial/convert":
                 if not self._require_auth("viewer"):
                     return
-                self._send_json(200, convert_coordinates(float(qs.get("lat", "0")), float(qs.get("lon", "0"))))
+                try:
+                    self._send_json(200, convert_coordinates(float(qs.get("lat", "0")), float(qs.get("lon", "0"))))
+                except ValueError as exc:
+                    self._send_json(400, {"detail": str(exc)})
                 return
 
             if path == "/api/v1/geospatial/distance":
                 if not self._require_auth("viewer"):
                     return
-                d = haversine_m(
-                    float(qs.get("lat1", "0")), float(qs.get("lon1", "0")),
-                    float(qs.get("lat2", "0")), float(qs.get("lon2", "0")),
-                )
-                self._send_json(200, {"distance_m": round(d, 2), "distance_km": round(d / 1000.0, 4)})
+                try:
+                    d = haversine_m(
+                        float(qs.get("lat1", "0")), float(qs.get("lon1", "0")),
+                        float(qs.get("lat2", "0")), float(qs.get("lon2", "0")),
+                    )
+                    self._send_json(200, {"distance_m": round(d, 2), "distance_km": round(d / 1000.0, 4)})
+                except ValueError as exc:
+                    self._send_json(400, {"detail": str(exc)})
                 return
 
             if path == "/api/v1/geofences":
@@ -272,22 +278,26 @@ def create_lite_server(
                     return
                 parts = path.strip("/").split("/")
                 case_id = parts[3]
-                if len(parts) == 4:
-                    self._send_json(200, get_investigation(case_id, db_path=resolved_db))
-                    return
-                if len(parts) == 5 and parts[4] == "timeline":
-                    self._send_json(200, reconstruct_case_timeline(case_id, db_path=resolved_db))
-                    return
-                if len(parts) == 5 and parts[4] == "analytics":
-                    self._send_json(200, run_case_analytics(case_id, db_path=resolved_db))
-                    return
-                if len(parts) == 6 and parts[4] == "report":
-                    fmt = parts[5]
-                    try:
+                try:
+                    if len(parts) == 4:
+                        self._send_json(200, get_investigation(case_id, db_path=resolved_db))
+                        return
+                    if len(parts) == 5 and parts[4] == "timeline":
+                        self._send_json(200, reconstruct_case_timeline(case_id, db_path=resolved_db))
+                        return
+                    if len(parts) == 5 and parts[4] == "analytics":
+                        self._send_json(200, run_case_analytics(case_id, db_path=resolved_db))
+                        return
+                    if len(parts) == 6 and parts[4] == "report":
+                        fmt = parts[5]
                         data, media, fname, _ = generate_case_report(case_id, fmt=fmt, db_path=resolved_db)
                         self._send_bytes(200, data, media, filename=fname)
-                    except Exception as exc:
-                        self._send_json(400, {"detail": str(exc)})
+                        return
+                except ValueError as exc:
+                    self._send_json(404, {"detail": str(exc)})
+                    return
+                except Exception as exc:
+                    self._send_json(400, {"detail": str(exc)})
                     return
 
             if path == "/api/v1/evidence":
@@ -297,10 +307,14 @@ def create_lite_server(
                 return
 
             if path.startswith("/api/v1/evidence/"):
-                if not self._require_auth("viewer"):
+                sess = self._require_auth("viewer")
+                if not sess:
                     return
                 ev_id = path.strip("/").split("/")[3]
-                self._send_json(200, get_evidence_item(ev_id, db_path=resolved_db))
+                try:
+                    self._send_json(200, get_evidence_item(ev_id, actor=sess["username"], role=sess["role"], log_access=True, db_path=resolved_db))
+                except ValueError as exc:
+                    self._send_json(404, {"detail": str(exc)})
                 return
 
             if path == "/api/v1/providers":
@@ -400,11 +414,11 @@ def create_lite_server(
                 return
 
             if path == "/api/v1/phone/investigate":
-                sess = self._require_auth("investigator")
+                sess = self._require_auth("analyst")
                 if not sess:
                     return
                 res = investigate_phone_number(
-                    raw_number=body.get("number", ""),
+                    raw_input=body.get("number", ""),
                     default_region=body.get("region"),
                     case_id=body.get("case_id"),
                     include_dorks=bool(body.get("include_dorks", True)),
@@ -413,6 +427,8 @@ def create_lite_server(
                     use_apis=bool(body.get("use_apis", False)),
                     notes=body.get("notes", ""),
                     actor=sess["username"],
+                    role=sess["role"],
+                    persist=True,
                     db_path=resolved_db,
                 )
                 self._send_json(200, res)
@@ -430,18 +446,139 @@ def create_lite_server(
                 self._send_json(200, res)
                 return
 
+            if path == "/api/v1/users":
+                sess = self._require_auth("admin")
+                if not sess:
+                    return
+                try:
+                    created = create_user(
+                        body.get("username", ""),
+                        body.get("password", ""),
+                        body.get("role", "investigator"),
+                        db_path=resolved_db,
+                    )
+                    self._send_json(200, created)
+                except Exception as exc:
+                    self._send_json(400, {"detail": str(exc)})
+                return
+
             if path == "/api/v1/cases":
                 sess = self._require_auth("investigator")
                 if not sess:
                     return
-                res = create_investigation(
-                    title=body.get("title", "Untitled Case"),
-                    description=body.get("description", ""),
-                    lead_investigator=body.get("lead_investigator") or sess["username"],
-                    actor=sess["username"],
-                    db_path=resolved_db,
-                )
-                self._send_json(200, res)
+                try:
+                    res = create_investigation(
+                        title=body.get("title", "Untitled Case"),
+                        lead_investigator=body.get("lead_investigator") or sess["username"],
+                        classification=body.get("classification", "INTERNAL"),
+                        summary=body.get("summary") or body.get("description", ""),
+                        retention_days=int(body.get("retention_days", 365)),
+                        actor=sess["username"],
+                        role=sess["role"],
+                        db_path=resolved_db,
+                    )
+                    self._send_json(200, res)
+                except ValueError as exc:
+                    self._send_json(400, {"detail": str(exc)})
+                return
+
+            if path.startswith("/api/v1/cases/") and path.endswith("/notes"):
+                sess = self._require_auth("analyst")
+                if not sess:
+                    return
+                case_id = path.strip("/").split("/")[3]
+                try:
+                    res = add_investigation_note(
+                        case_id,
+                        body.get("content", ""),
+                        author=sess["username"],
+                        category=body.get("category", "ANALYST_NOTE"),
+                        role=sess["role"],
+                        db_path=resolved_db,
+                    )
+                    self._send_json(200, res)
+                except Exception as exc:
+                    self._send_json(400, {"detail": str(exc)})
+                return
+
+            if path == "/api/v1/geofences":
+                sess = self._require_auth("investigator")
+                if not sess:
+                    return
+                try:
+                    res = create_geofence(
+                        name=body.get("name", ""),
+                        center_lat=float(body.get("center_lat", 0.0)),
+                        center_lon=float(body.get("center_lon", 0.0)),
+                        radius_m=float(body.get("radius_m", 100.0)),
+                        case_id=body.get("case_id"),
+                        actor=sess["username"],
+                        role=sess["role"],
+                        db_path=resolved_db,
+                    )
+                    self._send_json(200, res)
+                except Exception as exc:
+                    self._send_json(400, {"detail": str(exc)})
+                return
+
+            if path == "/api/v1/evidence":
+                sess = self._require_auth("investigator")
+                if not sess:
+                    return
+                try:
+                    raw = base64.b64decode(body.get("content_base64", "").encode("ascii"))
+                    res = ingest_evidence_bytes(
+                        case_id=body.get("case_id", ""),
+                        title=body.get("title", "Evidence"),
+                        evidence_type=body.get("evidence_type", "DOCUMENT"),
+                        source=body.get("source", "Manual Upload"),
+                        methodology=body.get("methodology", "Direct API upload"),
+                        description=body.get("description", ""),
+                        filename=body.get("filename", "evidence.bin"),
+                        raw_bytes=raw,
+                        collected_by=sess["username"],
+                        role=sess["role"],
+                        db_path=resolved_db,
+                    )
+                    self._send_json(200, res)
+                except Exception as exc:
+                    self._send_json(400, {"detail": str(exc)})
+                return
+
+            if path.startswith("/api/v1/evidence/") and path.endswith("/verify"):
+                sess = self._require_auth("analyst")
+                if not sess:
+                    return
+                ev_id = path.strip("/").split("/")[3]
+                try:
+                    self._send_json(200, verify_evidence_integrity(ev_id, actor=sess["username"], role=sess["role"], db_path=resolved_db))
+                except ValueError as exc:
+                    self._send_json(404, {"detail": str(exc)})
+                return
+
+            if path.startswith("/api/v1/providers/") and path.endswith("/config"):
+                sess = self._require_auth("admin")
+                if not sess:
+                    return
+                pname = path.strip("/").split("/")[3]
+                try:
+                    self._send_json(200, save_provider_config(
+                        pname, body.get("credentials", {}), bool(body.get("enabled", True)),
+                        int(body.get("rate_limit_rpm", 60)), actor=sess["username"], role=sess["role"], db_path=resolved_db
+                    ))
+                except ValueError as exc:
+                    self._send_json(400, {"detail": str(exc)})
+                return
+
+            if path.startswith("/api/v1/providers/") and path.endswith("/health"):
+                sess = self._require_auth("analyst")
+                if not sess:
+                    return
+                pname = path.strip("/").split("/")[3]
+                try:
+                    self._send_json(200, check_provider_health(pname, db_path=resolved_db))
+                except ValueError as exc:
+                    self._send_json(404, {"detail": str(exc)})
                 return
 
             if path == "/api/v1/devices":
@@ -469,7 +606,10 @@ def create_lite_server(
                 if not sess:
                     return
                 dev_id = path.strip("/").split("/")[3]
-                self._send_json(200, revoke_device_sharing(dev_id, actor=sess["username"], db_path=resolved_db))
+                try:
+                    self._send_json(200, revoke_device_sharing(dev_id, actor=sess["username"], role=sess["role"], db_path=resolved_db))
+                except ValueError as exc:
+                    self._send_json(404, {"detail": str(exc)})
                 return
 
             if path == "/api/v1/security/retention":
@@ -478,6 +618,33 @@ def create_lite_server(
                     return
                 days = int(body.get("retention_days", 90))
                 self._send_json(200, purge_expired_records(retention_days=days, actor=sess["username"], db_path=resolved_db))
+                return
+
+            self._send_json(404, {"detail": f"Not found: {path}"})
+
+        def do_PUT(self) -> None:  # noqa: N802
+            if not self._check_rate():
+                return
+            parsed = urllib.parse.urlsplit(self.path)
+            path = parsed.path
+            try:
+                body = self._read_json()
+            except Exception:
+                self._send_json(400, {"detail": "Invalid JSON body."})
+                return
+
+            if path.startswith("/api/v1/phone/") and path.endswith("/notes"):
+                sess = self._require_auth("analyst")
+                if not sess:
+                    return
+                lookup_id = path.strip("/").split("/")[3]
+                ok = update_phone_investigation_notes(
+                    lookup_id, body.get("notes", ""), actor=sess["username"], role=sess["role"], db_path=resolved_db
+                )
+                if not ok:
+                    self._send_json(404, {"detail": "Phone lookup not found."})
+                    return
+                self._send_json(200, {"lookup_id": lookup_id, "updated": True})
                 return
 
             self._send_json(404, {"detail": f"Not found: {path}"})

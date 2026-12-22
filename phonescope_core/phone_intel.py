@@ -210,6 +210,13 @@ def investigate_phone_number(
     enriched["source_attribution"] = attribution
     enriched["confidence"] = confidence
     enriched["carrier_comparison"] = carrier_comparison
+    enriched["data_freshness"] = {
+        "analyzed_at_utc": base.get("timestamp_utc") or utc_now_iso(),
+        "numbering_plan_source": "offline_libphonenumber_and_trai_2554",
+        "disposable_feed_status": (base.get("disposable_check") or {}).get("source", "Not checked"),
+        "live_api_used": bool(use_apis),
+    }
+    enriched["attribution_limitations"] = list(attribution.get("unavailable", {}).values())
     enriched["case_id"] = case_id
     enriched["notes"] = notes
 

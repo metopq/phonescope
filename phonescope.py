@@ -451,7 +451,25 @@ def query_optional_apis(e164: str) -> Dict[str, Any]:
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
             enrichment["numverify"] = {"error": str(exc)}
 
-    abstract_key = os.environ.get("ABSTRACT_API_KEY", "").strip()
+    abstract_key = (
+        os.environ.get("ABSTRACT_API_KEY", "").strip()
+        or os.environ.get("ABSTRACTAPI_PHONE_KEY", "").strip()
+    )
+    if not (twilio_sid and twilio_token) or not numverify_key or not abstract_key:
+        try:
+            from phonescope_core.api_providers import get_provider_credentials
+            if not (twilio_sid and twilio_token):
+                tw = get_provider_credentials("twilio_lookup_v2")
+                twilio_sid = twilio_sid or tw.get("TWILIO_ACCOUNT_SID", "").strip()
+                twilio_token = twilio_token or tw.get("TWILIO_AUTH_TOKEN", "").strip()
+            if not numverify_key:
+                nv = get_provider_credentials("numverify")
+                numverify_key = nv.get("NUMVERIFY_API_KEY", "").strip()
+            if not abstract_key:
+                ab = get_provider_credentials("abstractapi")
+                abstract_key = (ab.get("ABSTRACT_API_KEY") or ab.get("ABSTRACTAPI_PHONE_KEY") or "").strip()
+        except Exception:
+            pass
     if abstract_key:
         url = f"https://phonevalidation.abstractapi.com/v1/?api_key={urllib.parse.quote(abstract_key)}&phone={urllib.parse.quote(digits)}"
         try:
@@ -1017,100 +1035,10 @@ def export_reports(results: List[Dict[str, Any]], fmt: str, out_dir: Path) -> Li
     return saved
 
 
-def interactive_menu() -> None:
-    """Beginner-friendly interactive Termux menu."""
-    print(Colors.cyan(BANNER))
-    print(Colors.dim("  240+ Countries | TRAI India State/Circles | Burner SMS Feed | HTML Dossiers\n"))
-
-    while True:
-        print(Colors.bold("Select an option:"))
-        print("  [1] Quick global lookup (city/state, carrier, timezone, risk score)")
-        print("  [2] Full OSINT scan (burner SMS check + OSINT/WhatsApp/Maps links + variants)")
-        print("  [3] Extract & analyze all phone numbers from a text/log/HTML file")
-        print("  [4] Batch scan phone numbers from a list file (one per line)")
-        print("  [5] Official API / CNAM lookup (Twilio / Numverify / Abstract)")
-        print("  [6] List all 240+ supported ISO country & calling codes")
-        print("  [0] Exit")
-
-        try:
-            choice = input(Colors.cyan("\nphonescope > ")).strip()
-        except (KeyboardInterrupt, EOFError):
-            print("\nExiting PhoneScope.")
-            return
-
-        if choice == "0":
-            print("Goodbye!")
-            return
-        if choice == "6":
-            print_supported_countries()
-            print()
-            continue
-
-        if choice in {"1", "2", "5"}:
-            try:
-                num = input("Enter global phone number (e.g., +16502530000 or +919864012345): ").strip()
-                reg = input("Optional 2-letter region for local numbers (Enter to auto-detect): ").strip() or None
-            except (KeyboardInterrupt, EOFError):
-                print("\nCancelled.")
-                continue
-
-            res = analyze_number(
-                num,
-                default_region=reg,
-                include_dorks=(choice in {"2", "5"}),
-                include_variants=(choice == "2"),
-                check_disposable=(choice in {"2", "5"}),
-                use_apis=(choice == "5"),
-            )
-            print_result(res)
-
-            try:
-                save_ans = input("Export report? (html/json/csv/txt/all or Enter to skip): ").strip().lower()
-            except (KeyboardInterrupt, EOFError):
-                save_ans = ""
-            if save_ans in {"html", "json", "csv", "txt", "all"}:
-                files = export_reports([res], save_ans, Path("reports"))
-                for f in files:
-                    print(Colors.green(f"[+] Saved: {f}"))
-
-        elif choice in {"3", "4"}:
-            try:
-                file_path = input("Path to input file: ").strip()
-                reg = input("Default 2-letter region for local numbers (Enter for US): ").strip() or "US"
-            except (KeyboardInterrupt, EOFError):
-                print("\nCancelled.")
-                continue
-
-            path_obj = Path(file_path).expanduser()
-            if not path_obj.is_file():
-                print(Colors.red(f"[!] File not found: {path_obj}\n"))
-                continue
-
-            if choice == "3":
-                numbers = extract_numbers_from_file(path_obj, reg)
-                print(Colors.green(f"[+] Extracted {len(numbers)} unique phone number(s) from {path_obj.name}\n"))
-            else:
-                numbers = [
-                    ln.strip()
-                    for ln in path_obj.read_text(encoding="utf-8", errors="ignore").splitlines()
-                    if ln.strip() and not ln.strip().startswith("#")
-                ]
-
-            if not numbers:
-                print(Colors.yellow("[!] No phone numbers found.\n"))
-                continue
-
-            batch_results = [
-                analyze_number(n, default_region=reg, check_disposable=True, include_dorks=True)
-                for n in numbers
-            ]
-            for r in batch_results:
-                print_result(r)
-            files = export_reports(batch_results, "all", Path("reports"))
-            for f in files:
-                print(Colors.green(f"[+] Batch report saved: {f}"))
-        else:
-            print(Colors.red("[!] Invalid choice. Enter 0-6.\n"))
+def interactive_menu(db_path: Optional[Path] = None, offline: bool = False) -> None:
+    """Launch the full 15-module interactive terminal interface for Termux and Windows."""
+    from phonescope_core.terminal_ui import run_interactive_menu
+    run_interactive_menu(sys.modules[__name__], db_path=db_path, offline_default=offline, use_color=Colors.ENABLED)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -1146,6 +1074,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--offline", action="store_true", help="Run strictly offline (disables remote burner feed & paid APIs; uses local numbering/TRAI/SQLite)")
     parser.add_argument("--lite-server", action="store_true", help="Force pure-Python stdlib dashboard server (Termux ARM64 zero-native-dependency mode)")
     parser.add_argument("--termux-location", action="store_true", help="Read this Android device's own GPS fix via official Termux:API (termux-location)")
+    parser.add_argument("--diagnostics", action="store_true", help="Run PASS/FAIL system, Termux, dependency, DB, and module diagnostics")
     parser.add_argument("-v", "--version", action="version", version=f"PhoneScope {__version__}")
     return parser
 
@@ -1172,6 +1101,15 @@ def main() -> int:
             if args.json_stdout:
                 print(json.dumps(seeded, indent=2, ensure_ascii=False))
             return 0
+
+    if getattr(args, "diagnostics", False):
+        from phonescope_core.diagnostics import print_diagnostics_report, run_diagnostics
+        rep = run_diagnostics(db_path=db_path)
+        if args.json_stdout:
+            print(json.dumps(rep, indent=2, ensure_ascii=False))
+        else:
+            print_diagnostics_report(rep, use_color=Colors.ENABLED)
+        return 0 if rep["overall_status"] == "PASS" else 1
 
     if getattr(args, "termux_location", False):
         from phonescope_core.termux_location import get_termux_self_location
@@ -1236,7 +1174,7 @@ def main() -> int:
         return 0
 
     if not args.number and not args.file and not args.extract:
-        interactive_menu()
+        interactive_menu(db_path=db_path, offline=is_offline)
         return 0
 
     is_offline = getattr(args, "offline", False)
@@ -1289,7 +1227,7 @@ def main() -> int:
         from phonescope_core.phone_intel import investigate_phone_number
         for t in targets:
             investigate_phone_number(
-                raw_number=t,
+                raw_input=t,
                 default_region=args.region,
                 case_id=args.case_id,
                 check_disposable=do_disp,

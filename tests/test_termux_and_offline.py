@@ -101,7 +101,8 @@ def test_termux_api_location_missing_denied_and_valid():
         assert res["timestamp_utc"].endswith("Z")
 
 
-def test_lite_stdlib_server_and_data_retention():
+def test_lite_stdlib_server_and_data_retention(monkeypatch):
+    monkeypatch.setenv("PHONESCOPE_ADMIN_PASSWORD", "TestTermuxAdmin#99!")
     with tempfile.TemporaryDirectory() as tmp:
         db_path = Path(tmp) / "termux_lite.db"
         init_db(db_path)
@@ -124,7 +125,7 @@ def test_lite_stdlib_server_and_data_retention():
 
             login = requests.post(
                 f"{base}/api/v1/auth/login",
-                json={"username": "admin", "password": "PhoneScope#2026!"},
+                json={"username": "admin", "password": "TestTermuxAdmin#99!"},
                 timeout=5,
             )
             assert login.status_code == 200
