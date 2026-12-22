@@ -158,6 +158,17 @@
   }
   .login-card h2 { margin-top: 0; color: var(--accent); }
   .login-card input { width: 100%; margin-bottom: 12px; }
+
+  @media (max-width: 900px) {
+    .app-shell { grid-template-columns: 1fr; }
+    .sidebar { position: relative; height: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 12px; }
+    .nav-list { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 6px; }
+    .nav-btn { white-space: nowrap; flex: 0 0 auto; padding: 8px 12px; font-size: 0.78rem; }
+    .main-area { padding: 14px; }
+    .topbar { flex-direction: column; align-items: stretch; gap: 8px; }
+    .grid-2, .grid-3, .kpi-grid { grid-template-columns: 1fr !important; }
+    canvas { max-width: 100%; height: auto !important; }
+  }
 </style>
 </head>
 <body>

@@ -1,0 +1,3 @@
+# Pure-Python Termux ARM64 dependencies (zero Rust/C++ compilation required)
+phonenumbers>=8.13.0
+requests>=2.31.0

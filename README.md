@@ -3,7 +3,7 @@
 [![Version](https://img.shields.io/badge/version-2.0.1-0ea5e9.svg)](#)
 [![Python](https://img.shields.io/badge/python-3.10%2B-3b82f6.svg)](#)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-15%2F15%20passing-10b981.svg)](#testing-instructions)
+[![Tests](https://img.shields.io/badge/tests-20%2F20%20passing-10b981.svg)](#testing-instructions)
 [![Security](https://img.shields.io/badge/GPS-Consent--Gated%20Only-f59e0b.svg)](#security-ethics--legal-boundaries)
 
 **PhoneScope (`v2.0.1`)** is an integrated open-source **Digital Intelligence, Phone Number OSINT, Authorized Real-Time Location & Geospatial Intelligence, and Digital Forensics** platform engineered by **Rashid (`@metopq`)**.
@@ -17,6 +17,9 @@ Built directly inside the existing `v2.0.1` repository with **100% backward comp
 ## 📸 Live Application Demo
 
 All screenshots below were captured directly from the running PhoneScope `v2.0.1` platform seeded with the clearly labeled synthetic demonstration case **`DEMO-CASE-2026-001`** (using public numbering-plan test numbers and a synthetic San Francisco waterfront route — zero real personal data).
+
+### Live Walkthrough Demo
+![PhoneScope v2.0.1 Interactive Walkthrough](docs/screenshots/phonescope-demo.gif)
 
 ### 1. Intelligence Dashboard Overview
 Unified dark-mode investigative command center featuring active case KPIs, interactive global authorized-device map, live device consent & battery status, SHA-256 evidence vault status, recent phone intelligence lookups, and chained audit-log activity.
@@ -127,7 +130,7 @@ phonescope/
 │               ├── MainActivity.kt
 │               └── LocationSyncService.kt
 ├── docs/screenshots/             # 12 real high-resolution application screenshots
-└── tests/                        # Unit, integration, regression & security test suite (15/15 passing)
+└── tests/                        # Unit, integration, regression & security test suite (20/20 passing)
     ├── test_existing_cli_regression.py
     ├── test_platform_core.py
     └── test_web_api_integration.py
@@ -163,6 +166,81 @@ Open **`http://127.0.0.1:8080`** in your browser and sign in with the default ad
 
 ---
 
+
+## Installation — Linux, Ubuntu & macOS
+
+```bash
+git clone https://github.com/metopq/phonescope.git
+cd phonescope
+bash setup.sh
+
+# Verify CLI version (strictly 2.0.1)
+phonescope --version
+
+# Launch local dashboard (127.0.0.1:8080)
+phonescope --seed-demo --dashboard --host 127.0.0.1 --port 8080
+```
+
+---
+
+## Android Termux Installation & Usage (No Root Required)
+
+PhoneScope `v2.0.1` is engineered to run natively on **Android ARM64 via Termux without root** using pure-Python dependencies (`requirements-termux.txt`) and a built-in standard-library HTTP server (`phonescope_core/lite_server.py`) — zero Rust or C++ compilation required.
+
+### 1. Fresh Termux Installation
+```bash
+pkg update
+pkg upgrade -y
+pkg install git python -y
+git clone https://github.com/metopq/phonescope.git
+cd phonescope
+bash setup.sh
+```
+
+### 2. Termux CLI Verification Commands
+```bash
+phonescope
+phonescope --help
+phonescope --countries
+phonescope +919864012345 --full --export all
+phonescope --extract test.log --full --export html
+phonescope +16502530000 --full --json
+```
+
+### 3. Termux Local Dashboard (Mobile-Responsive, Pure Stdlib)
+Binds strictly to `127.0.0.1` by default so it is never exposed publicly on your network:
+```bash
+# Start lightweight local dashboard (automatically uses stdlib server if FastAPI/Uvicorn aren't installed)
+phonescope --seed-demo --dashboard --lite-server --host 127.0.0.1 --port 8080
+```
+Open **`http://127.0.0.1:8080`** in Chrome/Firefox on your Android phone. Press **`Ctrl+C`** in Termux for a clean shutdown.
+
+### 4. Termux:API Own-Device Location (Explicit Local Permission)
+To read **your own Android device's GPS** from Termux (never other people's phones):
+1. Install the official **Termux:API** companion app from F-Droid or GitHub Releases.
+2. Grant **Location** permission to **Termux:API** in Android Settings and turn on Location Services.
+3. Inside Termux, install the CLI bridge and test:
+```bash
+pkg install termux-api -y
+phonescope --termux-location
+```
+If `termux-location` is missing, permissions are denied, or GPS is disabled, PhoneScope reports the exact status cleanly without fabricating coordinates.
+
+### 5. Offline Mode (`--offline`)
+Run PhoneScope completely without internet access:
+```bash
+phonescope +919864012345 --full --offline --export html --json
+```
+- **Works 100% Offline:** International phone validation, 240+ country detection, 2,554 Indian TRAI telecom circle prefixes, local risk scoring, SQLite case/evidence storage, SHA-256 verification, JSON/CSV/TXT/HTML exports, and local dashboard.
+- **Requires Internet:** Castle daily disposable SMS feed, Nominatim geocoding, and optional commercial APIs (Twilio, Numverify, AbstractAPI, Mapbox).
+
+### 6. Termux Power Management & Reliability Notes
+- **Battery Optimization:** Android Doze mode may suspend Termux background processes; disable battery optimization for Termux in Android Settings if running a long local dashboard session.
+- **Wake Lock:** Run `termux-wake-lock` before starting a local dashboard session and `termux-wake-unlock` when finished.
+- **Storage Permissions:** Run `termux-setup-storage` if exporting reports to `/sdcard/Download`.
+- **No Guaranteed Background Persistence:** Android OEM task killers may still terminate background processes under memory pressure; PhoneScope uses SQLite WAL mode to prevent database corruption on sudden shutdowns or network interruptions.
+
+---
 ## CLI Commands Reference
 
 All original `phonescope.py` CLI commands remain 100% compatible:

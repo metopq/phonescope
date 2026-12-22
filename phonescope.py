@@ -1143,6 +1143,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--db", help="Optional custom SQLite database path for platform persistence")
     parser.add_argument("--compare", nargs="+", metavar="NUMBER", help="Compare two or more phone numbers side-by-side with source attribution & confidence")
     parser.add_argument("--case-id", help="Attach CLI phone lookup(s) to a forensic investigation case ID in the platform database")
+    parser.add_argument("--offline", action="store_true", help="Run strictly offline (disables remote burner feed & paid APIs; uses local numbering/TRAI/SQLite)")
+    parser.add_argument("--lite-server", action="store_true", help="Force pure-Python stdlib dashboard server (Termux ARM64 zero-native-dependency mode)")
+    parser.add_argument("--termux-location", action="store_true", help="Read this Android device's own GPS fix via official Termux:API (termux-location)")
     parser.add_argument("-v", "--version", action="version", version=f"PhoneScope {__version__}")
     return parser
 
@@ -1170,13 +1173,40 @@ def main() -> int:
                 print(json.dumps(seeded, indent=2, ensure_ascii=False))
             return 0
 
+    if getattr(args, "termux_location", False):
+        from phonescope_core.termux_location import get_termux_self_location
+        fix = get_termux_self_location()
+        if args.json_stdout:
+            print(json.dumps(fix, indent=2, ensure_ascii=False))
+        elif fix.get("available"):
+            print(Colors.green(f"[+] {fix['source_label']}"))
+            print(f"    Coordinates : {fix['latitude']:.6f}, {fix['longitude']:.6f}")
+            print(f"    Accuracy    : {fix.get('accuracy_m')} m | Provider: {fix.get('provider')}")
+            print(f"    Timestamp   : {fix['timestamp_utc']}")
+        else:
+            print(Colors.yellow(f"[!] {fix['status']}: {fix.get('error')}"))
+            if fix.get("guidance"):
+                print(Colors.dim(f"    Guidance: {fix['guidance']}"))
+        return 0 if fix.get("available") else 1
+
     if getattr(args, "dashboard", False):
-        import uvicorn
-        from phonescope_core.web_app import create_app
-        app = create_app(db_path=db_path)
-        print(Colors.green(f"[+] Launching PhoneScope v{__version__} Intelligence Platform at http://{args.host}:{args.port}"))
-        uvicorn.run(app, host=args.host, port=args.port, log_level="info")
+        use_lite = getattr(args, "lite_server", False)
+        if not use_lite:
+            try:
+                import uvicorn
+                from phonescope_core.web_app import create_app
+                app = create_app(db_path=db_path)
+                print(Colors.green(f"[+] Launching PhoneScope v{__version__} Intelligence Platform at http://{args.host}:{args.port}"))
+                uvicorn.run(app, host=args.host, port=args.port, log_level="info")
+                return 0
+            except ImportError:
+                print(Colors.yellow("[i] FastAPI/Uvicorn not installed; switching to pure-Python Termux Lite Dashboard server..."))
+        from phonescope_core.lite_server import run_lite_server
+        run_lite_server(host=args.host, port=args.port, db_path=db_path)
         return 0
+
+    is_offline = getattr(args, "offline", False)
+    use_apis_flag = False if is_offline else args.api
 
     if getattr(args, "compare", None):
         from phonescope_core.phone_intel import compare_phone_numbers
@@ -1184,7 +1214,7 @@ def main() -> int:
             args.compare,
             default_region=args.region,
             check_disposable=args.disposable or args.full,
-            use_apis=args.api,
+            use_apis=use_apis_flag,
         )
         if args.json_stdout:
             print(json.dumps(comparison, indent=2, ensure_ascii=False))
@@ -1209,9 +1239,11 @@ def main() -> int:
         interactive_menu()
         return 0
 
+    is_offline = getattr(args, "offline", False)
     do_dorks = args.dorks or args.full
     do_variants = args.variants or args.full
-    do_disp = args.disposable or args.full
+    do_disp = False if is_offline else (args.disposable or args.full)
+    use_apis_flag = False if is_offline else args.api
 
     targets: List[str] = []
     if args.extract:
@@ -1242,7 +1274,7 @@ def main() -> int:
             include_dorks=do_dorks,
             include_variants=do_variants,
             check_disposable=do_disp,
-            use_apis=args.api,
+            use_apis=use_apis_flag,
         )
         for t in targets
     ]
@@ -1263,7 +1295,7 @@ def main() -> int:
                 check_disposable=do_disp,
                 include_dorks=do_dorks,
                 include_variants=do_variants,
-                use_apis=args.api,
+                use_apis=use_apis_flag,
                 actor="cli",
                 db_path=db_path,
             )

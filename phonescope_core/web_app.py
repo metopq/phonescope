@@ -45,6 +45,7 @@ from .phone_intel import (
     update_phone_investigation_notes,
 )
 from .reports import generate_case_report
+from .termux_location import get_termux_self_location
 from .security import (
     RateLimiter,
     authenticate_user,
@@ -52,6 +53,7 @@ from .security import (
     ensure_default_admin,
     has_role,
     list_audit_logs,
+    purge_expired_records,
     record_audit_event,
     revoke_session_token,
     validate_session_token,
@@ -571,6 +573,24 @@ def create_app(db_path: Optional[Path] = None) -> FastAPI:
     @app.get("/api/v1/audit/logs")
     def api_audit_logs(limit: int = 100, user: Dict[str, Any] = Depends(_require_user("analyst"))) -> List[Dict[str, Any]]:
         return list_audit_logs(limit=limit, db_path=resolved_db)
+
+    @app.get("/api/v1/location/termux-self")
+    def api_termux_self_location(
+        provider: str = "gps",
+        user: Dict[str, Any] = Depends(_require_user("viewer")),
+    ) -> Dict[str, Any]:
+        return get_termux_self_location(provider=provider)
+
+    @app.post("/api/v1/security/retention")
+    def api_data_retention(
+        payload: Dict[str, Any],
+        user: Dict[str, Any] = Depends(_require_user("admin")),
+    ) -> Dict[str, Any]:
+        days = int(payload.get("retention_days", 90))
+        try:
+            return purge_expired_records(retention_days=days, actor=user["username"], db_path=resolved_db)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.get("/api/v1/audit/verify")
     def api_audit_verify(user: Dict[str, Any] = Depends(_require_user("analyst"))) -> Dict[str, Any]:

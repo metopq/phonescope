@@ -296,3 +296,46 @@ class RateLimiter:
                 return False, 0
             dq.append(now)
             return True, self.max_requests - len(dq)
+
+
+def purge_expired_records(
+    retention_days: int = 90,
+    actor: str = "admin",
+    db_path: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Enforce data retention policy on expired sessions and aged telemetry/lookups.
+
+    Never deletes immutable vaulted forensic evidence or chained audit logs.
+    """
+    if retention_days < 1:
+        raise ValueError("retention_days must be >= 1")
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=retention_days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    now = utc_now_iso()
+    with db_session(db_path) as conn:
+        del_sessions = conn.execute("DELETE FROM sessions WHERE expires_at < ?", (now,)).rowcount
+        del_locations = conn.execute("DELETE FROM location_records WHERE recorded_at < ?", (cutoff,)).rowcount
+        del_lookups = conn.execute("DELETE FROM phone_investigations WHERE created_at < ?", (cutoff,)).rowcount
+    record_audit_event(
+        actor=actor,
+        role="admin",
+        action="DATA_RETENTION_PURGE",
+        resource_type="database",
+        resource_id=f"retention_{retention_days}d",
+        details={
+            "retention_days": retention_days,
+            "cutoff_utc": cutoff,
+            "purged_sessions": del_sessions,
+            "purged_locations": del_locations,
+            "purged_phone_lookups": del_lookups,
+        },
+        db_path=db_path,
+    )
+    return {
+        "retention_days": retention_days,
+        "cutoff_utc": cutoff,
+        "purged_sessions": del_sessions,
+        "purged_locations": del_locations,
+        "purged_phone_lookups": del_lookups,
+        "forensic_evidence_preserved": True,
+        "audit_chain_preserved": True,
+    }
